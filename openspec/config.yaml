@@ -1,0 +1,6 @@
+schema: spec-driven
+context: |
+  Multica Enterprise 融合版本。当前阶段是 V0 架构审阅。
+  用户确认变更后才能进入 V1。两原始版本和业务项目规范只读。
+  能力优先复用已验证的 Multica 原生能力，运行时按能力选择提供者。
+  使用中文编写自然语言。保留 OpenSpec 解析所需的固定标题和关键字。

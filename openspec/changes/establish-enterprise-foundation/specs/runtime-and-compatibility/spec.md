@@ -1,0 +1,39 @@
+# 运行时与兼容验收
+
+## Purpose
+
+为 Codex、Claude Code、Kiro 和未来扩展建立独立、可追溯的运行验证，并用统一业务契约验证版本失配、提供者降级、故障恢复与回滚。
+
+## ADDED Requirements
+
+### Requirement: 运行时独立验证
+
+系统 MUST 保留 Codex、Claude Code、Kiro 的兼容设计，Qoder 等作为可扩展能力。Runtime MUST 分别验证实际运行、权限、MCP、会话恢复、用量和全局 Skill 的实际读取。注册在线 MUST 只记为注册证据。
+
+#### Scenario: Runtime 注册在线但未有 Run
+- **WHEN** 桌面端显示 Runtime 在线而尚未执行授权场景
+- **THEN** 端到端兼容性保持待验证
+
+### Requirement: 复用企业规范并保护业务配置
+
+系统 MUST 通过既有全局 himate-development-standards 入口加载适用规则，保护项目已有 AGENTS.md、CLAUDE.md 和 Skills。检测到规范冲突 MUST 暂停对应变更并请求用户决议。
+
+#### Scenario: 公司规范与项目指令冲突
+- **WHEN** 现有项目规则和企业 Skill 给出两条不可同时满足的指令
+- **THEN** 保留双方来源并停止对应修改，等待有权用户确认
+
+### Requirement: 跨版本兼容测试
+
+系统 MUST 对各 Provider 使用同一业务契约，覆盖完整、缺失、部分、未知、失配、开关、权限、故障、升级和降级、在途切换、重复事件及状态冲突。兼容标记 MUST 引用实测证明。
+
+#### Scenario: 只有模拟结果
+- **WHEN** 适配器在 mock 测试通过但未在实际目标版本验证
+- **THEN** 记录模拟为通过，目标部署兼容仍待验证
+
+### Requirement: 可复现三版本基准
+
+测试 MUST 对齐任务文本、代码/数据初始版本、验收和尽可能一致的模型配置，并记录成功、时间、用量、Agent 调用、人工介入、返工、测试、恢复、副作用和交付质量。未执行测试 MUST 标记待验证。
+
+#### Scenario: 有版本缺失用量或测试未执行
+- **WHEN** 候选试验无可用数据或尚未运行
+- **THEN** 明示 unknown 或待验证，并保留原因
