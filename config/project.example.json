@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "workspaceRef": "local",
+  "projectRef": "pilot",
+  "environment": "synthetic",
+  "runtime": "local",
+  "providerProfile": "synthetic_legacy",
+  "allowedPaths": [
+    "index.html",
+    "app.js"
+  ],
+  "budget": {
+    "attempts": 3,
+    "redispatches": 2,
+    "reworks": 2,
+    "seconds": 120,
+    "concurrency": 1,
+    "pollSeconds": 1,
+    "pollLimit": 30,
+    "tokenLimit": null
+  },
+  "standards": {
+    "source": null,
+    "sha256": null
+  },
+  "integrations": {
+    "git": "local",
+    "quality": "fixture",
+    "deployment": "disabled"
+  }
+}

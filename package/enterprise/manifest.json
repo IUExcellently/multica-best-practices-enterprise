@@ -1,0 +1,28 @@
+{
+  "packageId": "multica-enterprise",
+  "version": "1.0.0-local",
+  "schemaVersion": 1,
+  "scope": "synthetic-local",
+  "resources": [
+    {
+      "id": "leader",
+      "kind": "agent"
+    },
+    {
+      "id": "developer",
+      "kind": "agent"
+    },
+    {
+      "id": "reviewer",
+      "kind": "agent"
+    },
+    {
+      "id": "fast-track-squad",
+      "kind": "squad"
+    },
+    {
+      "id": "multica-enterprise",
+      "kind": "skill"
+    }
+  ]
+}

@@ -43,3 +43,9 @@ Desktop 与内置 CLI 同为 0.13.0，已确认对应版本有 Issue Blockers/�
 - [Runs](https://multica.ai/docs/tasks) · [项目资源](https://multica.ai/docs/project-resources) · [Daemon](https://multica.ai/docs/daemon-runtimes) · [Skills](https://multica.ai/docs/skills) · [安全模型](https://multica.ai/docs/security-model) · [统计](https://multica.ai/docs/analytics)
 
 复审沿用 V0 取证等级。官网及帮助可证明 Direct 和 Skills 导入候选入口。单一 Desktop Skill 能否完成装配仍待验证。[自主实施矩阵](fallback-strategy.md) · [安装生命周期](install-lifecycle.md)
+
+## V1 本地实施证据
+
+当前实现的探测脚本能读取 Desktop、内置 CLI 及 Runtime 版本。Daemon 的 CLI 默认 profile 返回 stopped，精确版本和 Server 构建号未知；旧桌面会话的历史观察仍按 E3 保存，不外推到这个 profile。CLI 帮助只证明候选子命令，目标权限/健康和实际行为未知时真实 Registry 不开放写入。
+
+合成环境已验证原生优先、Hybrid 原生终态加成功门、自主依赖门、独立 Reviewer、断点回读和 Git 隔离。真正的 Blockers、授权装配、三核心 Runtime 实际加载以及正式 CI 仍需独立验证。[V1 证据与用法](v1-mvp.md)

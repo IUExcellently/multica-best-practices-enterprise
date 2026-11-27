@@ -1,0 +1,28 @@
+{
+  "policy": "public-synthetic-only",
+  "entries": [
+    {
+      "paths": [
+        "scripts/enterprise/**",
+        "scripts/checks/**",
+        "package/enterprise/**",
+        "templates/**",
+        "config/**",
+        "schemas/**",
+        "tests/**"
+      ],
+      "source": "original-implementation",
+      "revision": "V1-MVP",
+      "license": null,
+      "licenseStatus": "仓库尚无公开授权许可声明，本轮未复制第三方实现"
+    }
+  ],
+  "externalReferences": [
+    {
+      "source": "https://github.com/multica-ai/multica/blob/v0.13.0/CLI_AND_DAEMON.md",
+      "revision": "v0.13.0",
+      "use": "behavioral-reference-only"
+    }
+  ],
+  "restricted": "公司专有实现未引入。正式对外复用许可需由仓库权利方声明。"
+}

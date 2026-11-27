@@ -1,0 +1,7 @@
+{
+  "issueRef": "POC-01",
+  "objective": "将登记表提交按钮对齐到操作区末尾，并要求填写有效邮箱",
+  "change": "form-layout-validation",
+  "risk": "low",
+  "acceptance": ["button-end-alignment", "required-email", "project-rules-unchanged"]
+}
