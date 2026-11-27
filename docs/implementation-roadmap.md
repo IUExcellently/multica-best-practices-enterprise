@@ -4,15 +4,15 @@
 
 | 阶段 | 范围与依赖 | 验收出口 | 回滚 |
 | --- | --- | --- | --- |
-| V0 平台基线与设计 | 本机与公开证据、两版审计、基准/兼容测试设计、待确认 OpenSpec | 只读证据可追溯、设计可评审、OpenSpec 严格校验；无授权测试记录为待验证 | 将设计目录移出或退到已确认文档版本，两个原始仓无需回滚 |
-| V1 权限和入口 | 用户确认 OpenSpec。最小公司基线、工具修复、凭据边界、试点硬检查、只读诊断 | 双语入口 AST/mock；无批准的迁移、外发、部署均拒绝；受保护融合仓真实 CI 阻断；所选 Runtime 在编辑业务代码前通过 R02、R03、R06 | 停用新增入口、撤销试点身份，恢复前一安全策略，保留禁用高风险操作的兜底 |
-| V2 工作包与协作 | V1 已验。工作包/版本、状态写入与幂等、三档、单项目 Worktree 与责任并行、最小可用 Provider | B01–B03 及 B05/B06 关键断言通过；影子比对权威记录；路径冲突阻塞，旧版本拒收 | 冻结新入单，已有包按绑定对账。新工作回到串行人工，有效历史与动作键保留 |
-| V3 恢复与质量 | V2 已验。故障恢复、独立审查/QA、业务 CI/合入 SHA、部署/环境回证、异常接管 | B04/B07–B10 与兼容矩阵关键写入通过；旧证据、未知结果、未授权部署零误放行 | 停止自动重派与发布，留强制检查和隔离，环境按已验证制品恢复，数据事故由专责处理 |
-| V4 成本与复用 | V3 受控试点。统计覆盖、预算、运行时扩展、多项目与可观测性 | 预算有效且计量不足可诊断；核心三 Runtime 有明确结果；项目间无读/写越界，扩展有单独兼容证明 | 停用扩展、退回单项目和人工预算，保留原生统计与核心工作包记录 |
+| V0 复审 | 输入为既有审计、只读证据与 D1–D6 | 设计、最低能力、兜底、安装、试点、授权与严格 OpenSpec 校验 | 回到既有文档基线 |
+| V1 最小可运行版本 | 修订评审完成；本地使用合成数据；真实写入单独授权 | 最小安装初始化、探测/Registry、Native 与必要 Hybrid/自主兜底、工具与安全、三核心 Runtime 基础、Fast Track 自动闭环与 SHA 证据。POC-01 真实闭环及至少一项实质自主兜底实测；缺授权仅可记本地 MVP | 全局/项目停机、撤销身份、按账本回滚自有装配，保留证据与强门 |
+| V2 多智能体自主协作 | 本地 MVP 可先演进，真实扩围须 V1 真实验收且有范围授权 | 完整工作包、修订/CAS、依赖图、自动交接、并行 Worktree 与路径冲突、三档运行及有限自动返工。POC-02/03/04/06 与 B01–B03/B05/B06 证据齐全 | 冻结新流量，按绑定对账，退回经验证的 V1 自动路径 |
+| V3 企业可靠性 | V2 通过自主协作与隔离验收 | 崩溃/Leader/Daemon 恢复、安全迁移、旧任务隔离、正式 CI 强门和 SHA/制品/部署验收；B04/B07–B10 与关键兼容场景有实际证据 | 停自动重派及发布，保留分支保护和宿主隔离，环境回退获准制品 |
+| V4 效能与规模 | V3 可靠性基线通过 | Token 归因、模型分层、动态角色、项目隔离与跨团队复用、观测、性能及长期兼容回归；R07 和基准有证据 | 停用扩展及动态预算，回到已验单项目配置 |
 
-## V1 待批准的文件落点
+## V1 文件落点与复用候选
 
-下表是融合目录未来文件，原仓只作为来源。`templates/{zh_CN,en_US}` 表示已采用模板的两个语言目录。首次进入 V1 先引入清单所需的最小依赖，保护原仓、业务项目指令和正在运行的任务。公共 API 和数据库协议无计划变更。CI 厂商、保护规则位置及权限待确认。
+下表是融合目录未来文件，原仓只作为来源。`templates/{zh_CN,en_US}` 表示已采用模板的两个语言目录。首次进入 V1 先引入清单所需的最小依赖，保护原仓、业务项目指令和正在运行的任务。公共 API 和数据库协议无计划变更。Git/CI 由项目配置适配。表中部署、外发与公司专有入口是条件性候选，仅在试点需要且通过来源或私有准入时引入。
 
 | 相对路径 | 修改目的与验收 |
 | --- | --- |
@@ -27,6 +27,18 @@
 | `templates/{zh_CN,en_US}/MULTICA.md`、`templates/{zh_CN,en_US}/agents/{leader,devops}.md` | 明确全局 Skill 引用、冲突处理与最小权限，V1 只改权限与工具入口引用；验证未复制企业规范 |
 | `scripts/checks/run_all.py` 与拟新增 `scripts/checks/check_python_entrypoints.py` | 保留原检查，增加已采纳的双语入口 AST/import mock。一个人为失效样本必须使检查失败 |
 | 拟新增 `scripts/enterprise/diagnose-platform`（逻辑入口，后缀随实现评审） | 只读探测、环境指纹、unknown 及脱敏摘要，验证对无 CLI/混版有输出且无写调用 |
-| 拟新增融合仓 CI 门禁配置（实际路径待定，如选 GitHub Actions 则 `.github/workflows/template-checks.yml`） | 调用现有自检入口并注册 required check。故障 PR 应被拒，Git 平台保护规则单独取证 |
+| 拟新增融合仓 CI 门禁配置（实际路径待定，如选 GitHub Actions 则 `.github/workflows/template-checks.yml`） | 调用现有自检入口并注册 required check。本地注入失败须拒绝交付；实际托管 CI/PR 保护在已授权环境单独取证 |
 
 本机 V0 复核 Git 跟踪 Python 源文件的 AST。开源失败为中英 T1、T3 各一份，以及中文 DevOps 的 `resolve_skills.py` 与 `trigger_cicd.py`，共 6/51。公司 0/140 AST 失败。AST 通过说明可解析，实际 resolver、装配、发布和调用仍待独立验证。
+
+## V1 新增模块落点
+
+| 拟新增路径 | MVP 交付与验证 |
+| --- | --- |
+| `package/enterprise/SKILL.md`、`package/enterprise/manifest.yaml`、`config/project.example.yaml` | 统一入口、稳定资源 ID/来源摘要与项目级提供者、预算和审批配置；无真实身份配置 |
+| `scripts/enterprise/{initialize,diagnose,capabilities,install_ledger}.py` | 计划、Registry、只读探测和装配回读；POC-08/09 证明无覆盖、重复创建和失权写入 |
+| `schemas/work-package-v1.json`、`scripts/enterprise/{coordination,fast_track}.py` | 最小工作包、原子项目状态、CAS、防重、阶段触发、停止和证据；POC-01/05/10 |
+| `scripts/enterprise/providers/{native,autonomous,verification}.py` | 原生适配、试点刚需依赖兜底、独立验证；POC-03/04，权限或结果不明时不重放 |
+| `scripts/enterprise/runtimes/{contract,codex,claude_code,kiro}.py` | 共享输入输出并尽量复用原生启动，POC-07 对三款实测留证 |
+| `templates/{zh_CN,en_US}/agents/{leader,developer,reviewer}.md`、`templates/{zh_CN,en_US}/modes/{fast-track,standard,full-lifecycle}.md` | 最小职责及三档契约，V1 只运行 Fast Track |
+| `tests/contracts/`、`tests/integration/`、`tests/fixtures/pilot/` | 本地契约、Mock、同一夹具与独立验证脚本；真实试点证据存隔离空间 |

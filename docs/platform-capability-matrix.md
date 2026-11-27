@@ -41,3 +41,5 @@ Desktop 与内置 CLI 同为 0.13.0，已确认对应版本有 Issue Blockers/�
 - [0.13.0 发布](https://github.com/multica-ai/multica/releases/tag/v0.13.0) · [0.12.1 发布](https://github.com/multica-ai/multica/releases/tag/v0.12.1) · [官方更新日志](https://multica.ai/changelog) · [固定版本 CLI 指南](https://github.com/multica-ai/multica/blob/v0.13.0/CLI_AND_DAEMON.md)
 - [Issue 与依赖](https://multica.ai/docs/issues) · [分配](https://multica.ai/docs/assigning-issues) · [Squad](https://multica.ai/docs/squads) · [唤醒](https://multica.ai/docs/issue-wakeups) · [Inbox](https://multica.ai/docs/inbox)
 - [Runs](https://multica.ai/docs/tasks) · [项目资源](https://multica.ai/docs/project-resources) · [Daemon](https://multica.ai/docs/daemon-runtimes) · [Skills](https://multica.ai/docs/skills) · [安全模型](https://multica.ai/docs/security-model) · [统计](https://multica.ai/docs/analytics)
+
+复审沿用 V0 取证等级。官网及帮助可证明 Direct 和 Skills 导入候选入口。单一 Desktop Skill 能否完成装配仍待验证。[自主实施矩阵](fallback-strategy.md) · [安装生命周期](install-lifecycle.md)

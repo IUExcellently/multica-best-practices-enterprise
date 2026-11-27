@@ -8,7 +8,7 @@
 
 ### Requirement: 运行时独立验证
 
-系统 MUST 保留 Codex、Claude Code、Kiro 的兼容设计，Qoder 等作为可扩展能力。Runtime MUST 分别验证实际运行、权限、MCP、会话恢复、用量和全局 Skill 的实际读取。注册在线 MUST 只记为注册证据。
+V1 MUST 提供 Codex、Claude Code、Kiro 的统一适配与独立基础实测目标，Qoder 为首批扩展。每个可用核心 Runtime 在 V1 实测发现、认证、合成任务、工具、Skill、项目保护、作用域、拒绝和工作包输入输出。缺条件的标记待验。Runtime MUST 分别验证实际运行、权限、MCP、会话恢复、用量和全局 Skill 的实际读取。注册在线 MUST 只记为注册证据。
 
 #### Scenario: Runtime 注册在线但未有 Run
 - **WHEN** 桌面端显示 Runtime 在线而尚未执行授权场景
@@ -16,7 +16,7 @@
 
 ### Requirement: 复用企业规范并保护业务配置
 
-系统 MUST 通过既有全局 himate-development-standards 入口加载适用规则，保护项目已有 AGENTS.md、CLAUDE.md 和 Skills。检测到规范冲突 MUST 暂停对应变更并请求用户决议。
+系统 MUST 通过既有全局 himate-development-standards 入口加载适用规则，按 Runtime 支持的全局入口、用户显式配置和已验证隔离方式发现来源，保护项目/全局规则、IDE Rules、Runtime 配置和 OpenSpec。Skill 缺失须给可验证来源和安装计划，批准后再安装并以真实 Run 验证。检测到规范冲突 MUST 暂停对应变更并请求用户决议。
 
 #### Scenario: 公司规范与项目指令冲突
 - **WHEN** 现有项目规则和企业 Skill 给出两条不可同时满足的指令

@@ -11,9 +11,9 @@
 ## Decisions
 
 1. 原生 Multica 拥有平台对象与 Run 调度。融合层拥有工作包修订和动作，Git/CI、部署系统拥有关联证据。避免替代调度器的多套执行来源。[Provider 架构](../../../docs/provider-architecture.md)
-2. 环境指纹和实测契约决定单项 Provider，版本只提供探测线索。一套工作流程可混用已验证的各类提供者。早期缺失能力使用安全的人工或最小脚本补足。[注册表](../../../docs/capability-registry.md) · [降级](../../../docs/fallback-strategy.md)
-3. 状态与动作预留必须有同一原子提交和 CAS 语义。单项目单写者文件作为 V2 验证候选；跨主机需求或可靠性不满足才提出新选型。[工作包](../../../docs/work-package-protocol.md) · [状态机](../../../docs/task-state-machine.md)
-4. Leader 输出意图，执行入口复判状态、权限、依赖与方案。初始使用 Leader 交接，原生 direct 通过同契约后可启用。[角色](../../../docs/agent-role-design.md)
+2. 环境指纹和实测契约决定单项 Provider，版本只提供探测线索。一套工作流程可混用已验证的各类提供者。原生缺失时以经验证的自主兜底补足。人工接管独立计量及验收。[注册表](../../../docs/capability-registry.md) · [降级](../../../docs/fallback-strategy.md)
+3. 状态与动作预留必须有同一原子提交和 CAS 语义。V1 持久化最小原子状态及动作，V2 验证单项目单协调写者文件方案；跨主机需求或可靠性不满足才提出新选型。[工作包](../../../docs/work-package-protocol.md) · [状态机](../../../docs/task-state-machine.md)
+4. Leader 输出意图，执行入口复判状态、权限、依赖与方案。初始试点可用 Leader。普通交接自动选择 Direct、Hybrid、Leader 自动中转、结构化自动交接；风险与关键异常回 Leader。[角色](../../../docs/agent-role-design.md)
 5. 通过宿主、Git 和 CI 控制分权、目录、出站与高风险行动。独立验证绑定当前 SHA、真实部署和证据。按现有全局规范来源加载，使用未污染的业务规则。[权限](../../../docs/security-and-permissions.md) · [运行时](../../../docs/runtime-compatibility.md)
 
 ## Risks / Trade-offs
@@ -29,4 +29,6 @@
 
 ## Open Questions
 
-V0 需决议的试点、授权主体、硬门、存储试点和预算初值见[验收与确认](../../../docs/acceptance-criteria.md)。环境及厂商相关工作在确认后开展。当前设计未绑定它们的地址、身份或服务版本。
+已确认 D1–D6。真实写入试点、身份、权限与私有来源的剩余事项见[验收与确认](../../../docs/acceptance-criteria.md)。环境及厂商相关工作在确认后开展。当前设计未绑定它们的地址、身份或服务版本。
+
+V1 交付自动 Fast Track、最小安装初始化和核心 Runtime 基础验证。项目提供 Git、CI、部署与审批引用。独立本地验证与 Mock 可作为本地证据，正式强门须现场验证。[生命周期](../../../docs/install-lifecycle.md) · [V1 试点](../../../docs/benchmark-plan.md#v1-独立合成试点)

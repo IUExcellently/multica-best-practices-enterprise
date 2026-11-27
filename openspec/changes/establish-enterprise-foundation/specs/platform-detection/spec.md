@@ -8,7 +8,7 @@
 
 ### Requirement: 独立识别环境组件
 
-系统 MUST 独立识别 Desktop、Server、CLI、Daemon、OS/架构、托管方式、Workspace、用户与 Agent 权限、接口、开关、Runtime、全局 Skill 和 MCP。系统 MUST 只用已确认存在的接口或证据，未知值保持 unknown。首次初始化、版本、范围或配置变化以及证据过期 MUST 触发重探。
+系统 MUST 独立识别 Desktop、Server、CLI、Daemon、OS/架构、托管方式、Workspace、用户与 Agent 权限、接口、开关、Runtime、全局 Skill 和 MCP。系统 MUST 只用已确认存在的接口或证据，未知值保持 unknown。安装、首次初始化、平台升降级、环境/工作区/权限变更或证据过期 MUST 重探。Server 构建号未知时 MUST 继续以接口、权限、健康与行为判定。
 
 #### Scenario: 组件版本失配
 - **WHEN** Desktop 或 CLI 的版本与 Server 或 Daemon 不一致或后者未知
@@ -25,6 +25,10 @@
 #### Scenario: 探测无法确认
 - **WHEN** 旧日志与连接信息矛盾或网络不可达
 - **THEN** 明示 unknown 或 temporarily_unavailable 的证据并保留旧记录，避免自动写入
+
+#### Scenario: 未知 Server 版本但接口可验证
+- **WHEN** Server 版本不明但实际身份有可验证的基础接口
+- **THEN** 维持版本 unknown，继续验证行为并按证据评定工作流。
 
 ### Requirement: 脱敏诊断
 

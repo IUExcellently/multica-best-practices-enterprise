@@ -10,7 +10,7 @@ V0 契约提案。工作包是融合层跨角色和提供者的业务契约。�
 | 控制计划 | `steps[]` 含 `stepId, role, prerequisites[], requiredChecks[], ownership, outputLocationRef, forbiddenOperations[], retryPolicyRef`。依赖指向具体工作包、修订/步骤及成功证据类型 |
 | 权限 | `policyRef, permissionScope, approvalRefs[], environmentClass, egressPolicyRef`，只保存引用 |
 | 执行绑定 | `capabilitySnapshotId, providerBindings[], providerEpoch, runtimeRef, standardsRef`，含提供者、契约版本和所需范围 |
-| 资源预算 | `budget` 含最大尝试/角色数或并发、墙钟上限、可选 token 上限及缺失计量策略 |
+| 资源预算 | `budget` 含最大单步尝试、工作包重派、最大并发、墙钟上限、返工上限、可选 Token 上限及缺失策略 |
 | 尝试 | `attemptId, stepId, revision, fencingToken, runRefs[], worktreeRefs[], status, checkpoints[], timestamps` |
 | 证据 | `evidenceId, kind, issuer, subject, digest, ref, outcome, observedAt`，subject 绑定包、revision、步骤、尝试以及适用的 commit、构建和环境 |
 | 运行指针 | 当前状态、活跃尝试、动作/事件账本指针、阻塞原因与审计时间 |
@@ -41,3 +41,7 @@ V0 契约提案。工作包是融合层跨角色和提供者的业务契约。�
 | 开源 Reviewed | 按文档版本、角色、产物和适用阶段确认门义。旧文档中的 G2/G3 存在不同用法，仅有门号时须人工确认 |
 
 历史映射产生新工作包的可审阅导入预案，申请方确认后才获得执行能力。同一证据类型在不同版本的合并/发布门仍需按当前政策复验。
+
+## V1 最小子集
+
+V1 固定 schema、项目与包 ID、初始 revision、stateVersion、Fast Track、授权角色和路径、base SHA、AC、Provider 绑定、当前尝试、Run ID、动作键、预算与 SHA 证据。对实现、独立验证和交付使用同一关联。V2 补齐多修订、并行依赖与完整迁移。项目配置提供 Git/CI/验证/部署与审批引用，最小本地验证可用于合成试点。

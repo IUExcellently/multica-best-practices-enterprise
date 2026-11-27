@@ -23,3 +23,5 @@
 沿用公司分诊的任务类型、风险等级、影响面与 Playbook 四维，再用业务影响、技术复杂度和外部依赖判断风险。加入开源的 Required/N/A 标记。N/A 仅可用于可选角色/门，记录理由与证据。风险升高、依赖变动或旧假设不成立时重新定档，提升约束立即生效，降档需有证据和相应批准。Fast Track 的低风险本身不能绕过必须 CI 和责任分离。
 
 同一项目中由 Work Package 固定责任，无需按 Multica 版本选择不同角色 Prompt。角色模板少量说明业务输入输出，当前规范通过全局 `himate-development-standards` 入口解析。
+
+V1 实现 Fast Track 的最小真实链路：需求确认 → Leader 自动分诊 → Developer → 独立验证 → 交付。Standard 与 Full Lifecycle 在 V1 提供契约、模式选择和模板基础，V2 完善执行。Leader 保留全局计划、成功依赖、异常升级与最终协调；常规交接按 [Provider 顺序](provider-architecture.md) 自动选择，需求变更、架构决策、任务冲突和关键异常回 Leader。安全审批与业务验收按项目政策执行。
