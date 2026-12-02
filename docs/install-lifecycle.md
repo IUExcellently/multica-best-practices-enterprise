@@ -15,3 +15,58 @@
 资源账本按 `workspace/project/installationId/logicalResourceId` 索引实际 ID、版本、来源、管理权、依赖、期望摘要和上次回读值。按实际 ID 和稳定目的标识匹配，同名异主冲突待决。应用前重检差异，先持久化动作和快照，逐项执行与回读。未知写入暂停对账；部分失败保留已知结果，回滚仅限经授权且有已验证逆操作的差异。重复初始化不得产生同名重复资源。故障、权限拒绝、所有权冲突或孤儿记录均可在诊断中看到。
 
 V1 重点为 install、initialize、diagnose、validate 的最小闭环与失败/修复计划。update、repair、uninstall 的写入能力随各阶段和试点授权实现。全局规范发现与项目冲突处理遵循[运行时契约](runtime-compatibility.md)。项目初始化提供 Git、CI、验证器、部署环境与审批引用，默认无生产能力。
+
+首次装配默认 Semi-Automatic，仅在可验证的未绑定创建能力成立时进行。否则回退 Manual，生成角色材料、暂停并保留初始化进度。Automatic 须显式授权。用户改绑后回读同一 Agent，已发送在途 Run 保留原绑定。
+
+## 公司基线装配与升级
+
+1. 在授权环境保留干净的公司工作树。使用 `python3 -B -m scripts.enterprise.company_assembly --company-repo /path/to/company-multica-checkout --starter software-development` 选择公司 Starter。可加 `--company-revision <完整SHA>` 锁定快照，重复 `--role` 裁剪成员，Leader 始终保留。原公司 `install.py` 提供交互选择，`bootstrap_squad.py --validate-only --config <Starter 配置>` 可验证依赖，仍作为公司资产的离线自检入口。
+2. 用已有项目配置加 `--platform-config <文件>` 只读发现当前 Workspace 的 Agent、Skill 和 Squad 候选，也可使用获准的 Desktop 核对。名称匹配只用于发现。核对精确 ID、既有绑定、成员及所有权后，将精简库存传给 `--inventory <文件>`。省略库存时结果标为 `discover`。库存中的空映射表示已确认没有匹配项。精简数据留在本地私有目录，进入预演的模型字段只有 `bound` 布尔值。
+3. 审阅 `planDigest`、`overlayAction`、`missingBindings` 和 `membership`。相同摘要直接复用。已有资产有内容差异或成员 ID 不一致时，逐项确认实际归属与应用范围。公司 bootstrap 的同名更新及统一 Runtime 选项不直接用于已有小队升级。保留待升级对象现有指令与关系的私有快照。
+4. 对已选定的 Native Leader 或 Squad，可在仓外的 `0700` 目录用 `--instructions-target leader|squad --write-instructions <新文件>` 生成公司原指令与 Enterprise 增量。只创建 `0600` 新文件，预演摘要用于核对生成内容。公司小队的实例角色映射和授权由操作员回读确认。为既有 Managed Leader 保留原受管指令与绑定。共用项目沿用历史分流标记。
+5. 从本仓用 `scripts.enterprise.package_bundle` 构建 Enterprise 主 Skill 和所需独立 Skill。使用公司授权安装入口导入缺失的原始公司 Skill 或支持文件。逐项补齐未存在的 Agent、Skill 绑定和成员关系。用户选择新增 Agent 的 Runtime、模型及账户。相同 Workspace 在其他 Project 复用已核验资产，并单独登记研发范围。
+6. 应用后回读 ID、摘要、挂载、角色权限、项目与用户绑定，再次预演确认无待处理差异。部分失败只以权威回读确认的改动作数。回滚时恢复本次修改前的确切指令及关联，仅移除本次新增且确认无其他使用方的绑定。卸载优先撤销该项目的企业扩展关联。使用既有的 [三角色安装](agent-setup/README.md) 继续支持历史 Fast Track 与 Managed。
+
+库存结构为 `{"agents":{"<角色>":{"id":"<UUID>","sha256":"<摘要>","bound":true,"skills":["<Skill 名>"]}},"skills":{"<Skill 名>":{"id":"<UUID>","sha256":"<摘要>"}},"squad":{"id":"<UUID>","sha256":"<摘要>","members":{"<角色>":"<UUID>"}}}`。无 Squad 时填 `null`。角色与 Squad 的基线摘要为 `text` 指令块去除首尾空白后的 UTF-8 SHA-256。合成指令使用生成文件的 SHA-256。Skill 摘要按公司 Git 追踪的相对文件及各文件 SHA-256 构建有序 JSON 后计算，单文件 Enterprise Skill 只含根 `SKILL.md`。用于原样复用的摘要应来自实际回读或已经核对的版本证据。
+
+底层预演和合成指令继续可用。端到端装配使用下文统一入口。 [专业装配策略](agent-setup/squad-setup-guide.md)
+
+## 统一初始化 Skill
+
+从仓根构建 `python3 -B -m scripts.enterprise.package_bundle <新.zip> --initializer`，再对该归档执行同一模块的 `--verify`。导入根 `SKILL.md` 的 `multica-enterprise-initialize`。已安装的运行期 `multica-enterprise` 和各专业 Skill 各自维护。Skill 脚本未被 Runtime 挂载时，使用经校验的离线包目录。命令简写为 `python3 -B -m scripts.enterprise.initializer`，也可使用 `sh package/enterprise/install.sh --company`。
+
+| 场景 | 命令与处理 |
+| --- | --- |
+| 发现 | `discover --snapshot <新快照>`。有多个上下文时加 `--profile`、`--workspace`、`--project`。选择只读查询现有会话。 |
+| 首次安装 | `preview --operation install --snapshot <快照> --company-repo <本地公司仓> --starter <Starter> --plan <新计划>`。缺角色用 `materials` 导出完整指令，用户创建并手动绑定 Runtime、模型与账户。现有 Agent 或 Skill 的内容改动走升级流程。 |
+| 升级与修复 | 在相同预演入口选择 `--operation upgrade` 或 `repair`，并传入经确认的 `--mapping`。对关联错误、同名内容差异、禁用挂载、活动任务及共享资源分别出具缺口与最小差异。 |
+| 应用与回读 | `apply --plan <计划> --approval <授权文件> --state-dir <私有目录>`。授权绑定 Workspace、Project、CLI 文件、计划摘要、明确动作和有效期。完成后重新发现，再运行 `health --snapshot <新快照> --plan <计划>`。 |
+| 回滚与卸载 | `rollback-plan` 或 `uninstall-plan --plan <原计划> --state-dir <原目录> --output <新计划>`，按已确认的动作逆序生成反向计划，再经确认应用。保留用户原有资源和被引用对象，保留历史 Issue。 |
+
+私有映射可包含 `agents`、`skills` 的逻辑名到 UUID 字典、`squad` UUID、拟新建的 `squadName`，以及保持原指令的 `preserveInstructions`。映射只说明意向，快照和平台重新回读提供证据。同一 Workspace 复用 Agent 与 Skill，某一 Project 的健康检查仍要求独立的 Project 关联。通用指令中使用可信项目上下文，业务代码路径仍由项目资源提供。
+
+私有授权文件字段为 `scope`、`planDigest`、`cliSha256`、`actionIds` 和带时区的 `expiresAt`。涉及公司内容还需要 `privateAssetsApproved: true`。快照、计划、授权和记录均在 Git 仓外用户拥有的 0700 目录中保存，文件权限 0600。公司专有资料的目标 Workspace 须符合公司授权。
+
+CLI 使用原生增量操作。Skill 正文更新使用平台 revision 条件；带改动支持文件、被引用的 Skill 和共享或有待处理任务的 Agent 由预演保留。Agent 和 Squad 指令更新目前只有更新前后精确回读，无服务端条件写入，维护窗口须避免同期手工编辑。失去回执后只回读，未确认前暂停后续步骤。
+
+### V2.1 RC 维护入口
+
+1. 校验 `2.1.0-rc.1` 初始化 Skill ZIP 及完整离线包的完整性，保留安装前平台回读及旧归档。
+2. 当前项目的相关 Run 全部结束、用户完成业务验收且批准明确动作后，再重新发现并预演升级。确认维护窗口、实际 ID、旧 revision、绑定和引用方。已有资源与公司 Starter 继续复用。
+3. RC 只需要审核 Leader、Reviewer、Squad、派发与交付 Skill 以及初始化器的局部增量。共享 Skill、支持文件变化和并用中的实例依既有预检保留或单独提交经授权的维护方案。正式应用后回读新内容、ID、不变的绑定及实际版本，保存回执。
+4. 运行验收由操作员提交普通 Figma Issue。核验实际 Run 的 Skill、Figma 官方 MCP、截图、一次有效阶段推进、同版 QA 和最终文档摘要。离线包校验与平台验收各自记录。
+5. 回滚时按确认的动作反向执行，核验当前内容和 revision 后恢复已有资源的原配置。不触碰历史任务及用户验收状态。
+
+新增角色采用手工绑定。首次导入 Skill、创建新 Squad 后，用实际 ID 再回读和生成绑定、成员及指令差异。对已经明确的资源可在一个授权批次中运行多项已批准动作。配置健康与平台导入、实际运行分别记录。
+
+## 公司五套 Starter
+
+| Starter | 适用场景 | 角色配置与复用 |
+| --- | --- | --- |
+| `software-development` | 常规需求，默认 Standard | 9 个角色，Leader、PM、Architect、Designer、前端、后端、Tester、DevOps、通用 Reviewer。已有资料时只选必要角色。 |
+| `software-development-professional` | 跨端、架构复杂或需专审，映射 Full Lifecycle | 14 个角色，复用前 8 个生产和统筹角色，使用产品、架构、设计、前端、后端和测试专审。 |
+| `bug-fix` | 定界清楚的缺陷，与 Fast Track 兼容 | 5 个角色，Leader、前端、后端、Tester、Reviewer。按影响面选实际修复者，保留独立回归。升档时选普通或专业 Starter。 |
+| `refactor` | 重构、兼容迁移与回退 | 7 个角色，Leader、Architect、前后端、Tester、Reviewer、DevOps。保留行为与验证基线，按风险映射 Standard 或 Full Lifecycle。 |
+| `investigate` | 先取证再决策的排查 | 4 个角色，Leader、前后端、Tester。按范围只读取证，复用同一批 Agent。 |
+
+必需 Skill 由公司 Starter 和每个已选角色的传递依赖确定，预演逐项列出来源、摘要及状态。观察、知识库、部署或其它平台工具按任务与授权使用。KnowledgeAdmin 从公司角色库按需加入。第二套 Starter 按已有角色 ID 和有效挂载复用，Project 上下文和证据分别记录。

@@ -92,8 +92,7 @@ class Form(HTMLParser):
             self.action_styles.append(values.get("style"))
 
 
-def review(repo, request, candidate):
-    require(request["role"] == "reviewer", "role_denied", "仅 Reviewer 可签发独立证据")
+def check_candidate(repo, request, candidate):
     require(candidate == git(repo, "rev-parse", "HEAD"), "stale_evidence", "SHA 已变更")
     require(git(repo, "status", "--porcelain") == "", "stale_evidence", "工作树未清洁")
     baseline = request["baseSha"]
@@ -103,6 +102,12 @@ def review(repo, request, candidate):
     original_rules = {p: git(repo, "show", f"{baseline}:{p}") for p in RULE_FILES}
     staged_rules = {p: git(repo, "show", f"{candidate}:{p}") for p in RULE_FILES}
     compare_project_rules(digest(original_rules), digest(staged_rules))
+    return changed
+
+
+def review(repo, request, candidate):
+    require(request["role"] == "reviewer", "role_denied", "仅 Reviewer 可签发独立证据")
+    check_candidate(repo, request, candidate)
     form = Form(git(repo, "show", f"{candidate}:{TARGET}"))
     tests = {
         "button-end-alignment": "display:flex;justify-content:flex-end" in form.action_styles,

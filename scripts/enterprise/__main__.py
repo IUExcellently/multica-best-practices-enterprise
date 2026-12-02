@@ -1,5 +1,6 @@
 """本地开发与合成试点命令。"""
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -7,6 +8,7 @@ from pathlib import Path
 from .contract import ROOT, EnterpriseError, project_config, require
 from .coordination import Coordinator, assert_permission, plan_requirement
 from .installation import apply_plan, make_plan
+from .native import reconcile_step, workflow_plan
 from .platform import inspect_platform
 from .providers import synthetic_registry
 from .storage import Store
@@ -28,6 +30,13 @@ def parser():
         sub.add_parser(name)
     for name in ("plan", "submit", "run"):
         sub.add_parser(name).add_argument("requirement")
+    for name in ("native-plan", "native-reconcile", "figma-delivery"):
+        sub.add_parser(name).add_argument("requirement", help="Leader 已核验的本地事实或平台回读 JSON")
+    recover = sub.add_parser("native-recover", help="在原子任务范围内恢复获准的 Native Run")
+    recover.add_argument("checkpoint")
+    recover.add_argument("--approval", required=True)
+    recover.add_argument("--profile")
+    recover.add_argument("--cli")
     for name in ("observe", "status", "cancel"):
         cmd = sub.add_parser(name)
         cmd.add_argument("package")
@@ -63,8 +72,37 @@ def read_requirement(path):
 
 
 def execute(args):
-    config = project_config(args.config)
     command = args.command
+    if command == "figma-delivery":
+        from .figma_workflow import delivery_visual
+
+        data = read_requirement(args.requirement)
+        design = workflow_plan(data["facts"]).get("designHandoff")
+        require(design and design["state"] == "selected" and data.get("actorId")
+                and data["actorId"] not in data.get("developerActorIds", []) and data.get("developerActorIds"),
+                "evidence_denied", "缺独立 QA 身份或设计交接")
+        return {"section": delivery_visual(design, data["visualEvidence"], data["candidateSha"], data["actorId"],
+                                           require_inspection=True)}
+    if command in {"native-plan", "native-reconcile"}:
+        operation = workflow_plan if command == "native-plan" else reconcile_step
+        return operation(read_requirement(args.requirement))
+    if command == "native-recover":
+        from .assembly_inventory import private_path, read_private, select_workspace
+        from .native_recovery import resume
+        from .live_policy import uuid
+
+        grant = read_private(args.approval)
+        checkpoint = read_private(args.checkpoint)
+        remote = select_workspace(args.cli, args.profile or grant["profile"], grant["workspace"])
+        require(remote.config["profile"] == grant["profile"]
+                and hashlib.sha256(Path(remote.binary).read_bytes()).hexdigest() == grant["cliSha256"],
+                "permission_denied", "续跑授权与 CLI 或 profile 不符")
+        remote.config["project"] = uuid(grant["project"])
+        state = private_path(Path(args.state_dir) / "native-state").parent
+        store = Store(state, {"workspaceRef": remote.config["workspace"],
+                              "projectRef": remote.config["project"], "liveScope": True}, create=True)
+        return resume(remote, store, checkpoint, grant)
+    config = project_config(args.config)
     if command in {"deploy", "migrate", "publish"}:
         assert_permission(command)
     if command == "diagnose":
@@ -119,7 +157,13 @@ def main():
     args = parser().parse_args()
     try:
         result = execute(args)
-        print(json.dumps({"ok": True, "operation": args.command, "result": result}, ensure_ascii=False, indent=2))
+        phase = {"ACCEPTED": "accepted", "FAILED": "failed", "BLOCKED": "blocked",
+                 "CANCELLED": "cancelled"}.get(result.get("status"), "running")
+        outcome = ("submitted" if args.command == "submit" else
+                   phase if args.command in {"run", "observe", "status", "cancel"} else "completed")
+        if result.get("healthy") is False:
+            outcome = "blocked"
+        print(json.dumps({"ok": True, "operation": args.command, "outcome": outcome, "result": result}, ensure_ascii=False, indent=2))
         if (args.command in {"run", "observe"} and result.get("status") in {"FAILED", "BLOCKED", "CANCELLED"}
                 or args.command in {"install", "initialize", "validate"} and result.get("healthy") is False):
             return 2
@@ -128,7 +172,8 @@ def main():
         message = {"code": error.code, "message": str(error)}
     except (OSError, ValueError, KeyError):
         message = {"code": "invalid_input_or_storage", "message": "输入、配置或状态无法读取"}
-    print(json.dumps({"ok": False, "operation": args.command, "error": message}, ensure_ascii=False), file=sys.stderr)
+    outcome = {"permission_denied": "denied", "unknown_outcome": "unknown"}.get(message["code"], "blocked")
+    print(json.dumps({"ok": False, "operation": args.command, "outcome": outcome, "error": message}, ensure_ascii=False), file=sys.stderr)
     return 2
 
 

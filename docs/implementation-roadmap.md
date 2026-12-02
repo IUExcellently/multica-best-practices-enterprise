@@ -42,3 +42,5 @@
 | `scripts/enterprise/runtimes/{contract,codex,claude_code,kiro}.py` | 共享输入输出并尽量复用原生启动，POC-07 对三款实测留证 |
 | `templates/{zh_CN,en_US}/agents/{leader,developer,reviewer}.md`、`templates/{zh_CN,en_US}/modes/{fast-track,standard,full-lifecycle}.md` | 最小职责及三档契约，V1 只运行 Fast Track |
 | `tests/contracts/`、`tests/integration/`、`tests/fixtures/pilot/` | 本地契约、Mock、同一夹具与独立验证脚本；真实试点证据存隔离空间 |
+
+V1.5 作为 V1 本地验收与真实 Level B 的接入阶段。候选代码进入受控试点须通过授权、Runtime 及宿主隔离验收；仅本地测试通过不构成 V2 进入条件。[V1.5 试点与证据](v1.5-pilot.md)

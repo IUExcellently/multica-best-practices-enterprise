@@ -30,3 +30,5 @@
 ## Impact
 
 V0 产出设计和验证计划。V1 实施 Fast Track 自主闭环、最小状态及自主兜底、安装初始化与三核心 Runtime 基础验证。V2–V4 完善自主协作、企业可靠性与规模化。两个原始仓作为证据和选材来源。暂无新增公共 API、数据库 schema、消息队列或独立调度服务的选型。用户确认之后才启动 V1。
+
+真实接入新增 Manual、Semi-Automatic 和显式授权的 Automatic 装配，Runtime、模型与账户由用户决定。

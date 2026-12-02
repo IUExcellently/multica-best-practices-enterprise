@@ -9,28 +9,35 @@ from .storage import atomic_write, lock
 CAPABILITIES = ("issue.dispatch", "dependency.wait", "event.wakeup", "handoff.next",
                 "event.consume", "worktree.isolate", "package.recover", "skill.load", "quality.verify")
 ORDER = ("native", "hybrid", "autonomous_fallback", "manual_recovery")
+UNSAFE = {"permission_denied", "unknown_outcome", "ownership_unreleased", "state_conflict"}
+UNPROVEN = {"unknown", "temporarily_unavailable"}
+REASONS = UNSAFE | UNPROVEN | {"unsupported", "partial"}
 
 
 def resolve(candidates, reason=None):
-    if reason in {"permission_denied", "unknown_outcome", "ownership_unreleased", "state_conflict"}:
+    if reason in UNSAFE | UNPROVEN or reason is not None and reason not in REASONS:
         return "unavailable"
-    return next((kind for kind in ORDER if candidates.get(kind) is True), "unavailable")
+    eligible = {
+        "unsupported": ("autonomous_fallback", "manual_recovery"),
+        "partial": ("hybrid", "manual_recovery"),
+    }.get(reason, ORDER)
+    return next((kind for kind in eligible if candidates.get(kind) is True), "unavailable")
 
 
-def registry(evidence, scope, profile=None):
+def registry(evidence, scope, profile=None, capabilities=CAPABILITIES):
     fingerprint = digest({"scope": scope, "evidence": evidence, "profile": profile})
     now = datetime.now(timezone.utc).isoformat()
     output = {}
-    for capability in CAPABILITIES:
+    for capability in capabilities:
         detail = evidence.get(capability, {})
         candidates = detail.get("verified", {})
         reason = detail.get("reason")
         selected = resolve(candidates, reason)
+        availability = ("partial" if selected == "manual_recovery" else
+                        "available" if selected != "unavailable" else
+                        reason if reason in REASONS else "unknown")
         output[capability] = {
-            "capabilityId": capability, "availability": (
-                reason if reason in {"permission_denied", "temporarily_unavailable", "unknown"} else
-                "unknown" if selected == "unavailable" else
-                "partial" if selected == "manual_recovery" else "available"),
+            "capabilityId": capability, "availability": availability,
             "nativeSupported": detail.get("nativeSupported", "unknown"),
             "nativeVerified": candidates.get("native") is True,
             "fallbackAvailable": candidates.get("autonomous_fallback") is True,

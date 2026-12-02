@@ -50,9 +50,13 @@ def main():
     check_templates()
     project_config(ROOT / "config/project.example.json")
     print("源码 AST、配置 Schema、敏感模式、双语模板检查通过", flush=True)
-    for suite in ("tests/contracts", "tests/integration"):
-        subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", suite, "-v"],
-                       cwd=ROOT, check=True, timeout=25)
+    suites = [("tests/contracts", "test*.py")]
+    suites.extend(("tests/integration", file.name)
+                  for file in sorted((ROOT / "tests/integration").glob("test*.py")))
+    for suite, pattern in suites:
+        timeout = 40 if pattern == "test_live_pilot.py" else 25
+        subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", suite, "-p", pattern, "-v"],
+                       cwd=ROOT, check=True, timeout=timeout)
 
 
 if __name__ == "__main__":

@@ -32,3 +32,5 @@
 已确认 D1–D6。真实写入试点、身份、权限与私有来源的剩余事项见[验收与确认](../../../docs/acceptance-criteria.md)。环境及厂商相关工作在确认后开展。当前设计未绑定它们的地址、身份或服务版本。
 
 V1 交付自动 Fast Track、最小安装初始化和核心 Runtime 基础验证。项目提供 Git、CI、部署与审批引用。独立本地验证与 Mock 可作为本地证据，正式强门须现场验证。[生命周期](../../../docs/install-lifecycle.md) · [V1 试点](../../../docs/benchmark-plan.md#v1-独立合成试点)
+
+首次装配使用 Semi-Automatic。未绑定创建不支持时回退 Manual，保留阶段及资源权属。通过角色 Prompt 与真实 Agent ID 校验用户配置。完成账户、环境和模型授权后才装配并放行运行；已发送 Run 固定原绑定。

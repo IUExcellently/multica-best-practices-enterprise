@@ -6,4 +6,4 @@ contract: v1
 
 # standard
 
-Moderate risk or cross-module scope with interface contracts, dependencies, and independent acceptance. Contract only in V1, full execution in V2.
+The Native candidate selects architecture, frontend, backend, QA and independent review as needed. Record applicable real integration, candidate SHA and rework verification. Managed Standard execution is pending.

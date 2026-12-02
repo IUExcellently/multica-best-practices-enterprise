@@ -22,6 +22,14 @@
 
 沿用公司分诊的任务类型、风险等级、影响面与 Playbook 四维，再用业务影响、技术复杂度和外部依赖判断风险。加入开源的 Required/N/A 标记。N/A 仅可用于可选角色/门，记录理由与证据。风险升高、依赖变动或旧假设不成立时重新定档，提升约束立即生效，降档需有证据和相应批准。Fast Track 的低风险本身不能绕过必须 CI 和责任分离。
 
-同一项目中由 Work Package 固定责任，无需按 Multica 版本选择不同角色 Prompt。角色模板少量说明业务输入输出，当前规范通过全局 `himate-development-standards` 入口解析。
+Managed 由现有 Work Package 固定责任。Native 由公司 Starter 与父子 Issue 确定责任，阶段推进以 Multica 权威回读为准。角色职责与平台版本解耦，当前规范通过全局 `himate-development-standards` 入口解析。
 
 V1 实现 Fast Track 的最小真实链路：需求确认 → Leader 自动分诊 → Developer → 独立验证 → 交付。Standard 与 Full Lifecycle 在 V1 提供契约、模式选择和模板基础，V2 完善执行。Leader 保留全局计划、成功依赖、异常升级与最终协调；常规交接按 [Provider 顺序](provider-architecture.md) 自动选择，需求变更、架构决策、任务冲突和关键异常回 Leader。安全审批与业务验收按项目政策执行。
+
+角色与 Runtime、模型、账户及 Daemon 解耦。完整角色定义是 docs/agent-setup 中的规范源，自动装配与用户复制共用同一 Prompt。
+
+## 原生专业研发候选
+
+正式角色来源为公司新版实际 Starter。Leader、产品、架构、设计、前后端、Tester、DevOps、通用 Reviewer 和六类专审沿用公司职责。KnowledgeAdmin 由公司环境按需装配。原三角色继续支持 Fast Track 考核和受管兼容。通用 Reviewer 可承担具备资格且独立的审查。跨端验收绑定前端和后端候选及同一环境，记录作者自测、独立审查、实际联调和回归。
+
+角色 Instructions 定义职责，独立 Skill 定义方法，Squad 定义阶段和交接。知识维护、安全专项和全栈合并角色按试点缺口另行评估，当前不为同等职责新增实例。详见 [可复制角色材料](agent-setup/README.md)、[动态派发 Skill](../package/skills/enterprise-native-dispatch/SKILL.md) 和 [质量证据 Skill](../package/skills/enterprise-delivery-evidence/SKILL.md)。

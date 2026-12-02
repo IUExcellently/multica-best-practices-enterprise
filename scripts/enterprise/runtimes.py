@@ -1,5 +1,6 @@
 """核心 Runtime 的只读发现与统一信封。"""
 import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -9,6 +10,7 @@ from .contract import STANDARD_ID, require
 
 RUNTIMES = {"codex": ("codex", ".agents"), "claude": ("claude", ".claude"),
             "kiro": ("kiro-cli", ".kiro")}
+EXTENSIONS = {"qoder": ("qodercli", ".qoder")}
 
 
 def probe_command(args, timeout=2):
@@ -30,8 +32,12 @@ def find_standard(runtime, config, home=None):
     if explicit["source"]:
         path = Path(explicit["source"]).expanduser()
         sources = [("configured", path if path.name == "SKILL.md" else path / "SKILL.md")]
-    elif runtime in RUNTIMES:
-        candidates = [home / RUNTIMES[runtime][1] / "skills"]
+    elif runtime in RUNTIMES or runtime in EXTENSIONS:
+        directory = (os.environ.get("CLAUDE_CONFIG_DIR") if runtime == "claude" else
+                     os.environ.get("CODEX_HOME") if runtime == "codex" else None)
+        candidates = [Path(directory) / "skills"] if directory and Path(directory).is_absolute() else []
+        runtime_spec = RUNTIMES.get(runtime) or EXTENSIONS[runtime]
+        candidates.append(home / runtime_spec[1] / "skills")
         if runtime == "codex":
             candidates.append(home / ".codex" / "skills")
         sources = [("runtime-global", p / STANDARD_ID / "SKILL.md") for p in candidates]
@@ -56,9 +62,10 @@ def find_standard(runtime, config, home=None):
             "action": "由管理员提供获准来源、版本和摘要，再在隔离 Run 中验证读取"}
 
 
-def discover(config):
+def discover(config, include_extensions=False):
     results = {}
-    for runtime, (command, _) in RUNTIMES.items():
+    candidates = {**RUNTIMES, **EXTENSIONS} if include_extensions else RUNTIMES
+    for runtime, (command, _) in candidates.items():
         binary = shutil.which(command)
         metadata = version(probe_command([binary, "--version"])) if binary else "unknown"
         results[runtime] = {"present": bool(binary), "version": metadata,

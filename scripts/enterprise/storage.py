@@ -47,7 +47,7 @@ class Store:
         require(raw.is_dir() and raw.stat().st_uid == os.getuid() and not raw.stat().st_mode & 0o077,
                 "path_denied", "状态根目录需由当前用户拥有且权限为 0700")
         self.root = raw
-        self.scope = [config["workspaceRef"], config["projectRef"]]
+        self.scope = (["live"] if config.get("liveScope") is True else []) + [config["workspaceRef"], config["projectRef"]]
         self.path = raw / digest(self.scope)[:24]
         if create:
             self.path.mkdir(mode=0o700, exist_ok=True)

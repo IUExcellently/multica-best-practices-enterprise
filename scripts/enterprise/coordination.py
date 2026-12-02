@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 
 from .contract import EnterpriseError, digest, require, validate_file
-from .pilot import ACCEPTANCE, DEVELOPER, REVIEWER, TARGET, git, prepare, run_role
+from .pilot import ACCEPTANCE, DEVELOPER, REVIEWER, TARGET, check_candidate, git, prepare, run_role
 from .providers import LocalTransport, synthetic_registry
 from .runtimes import assert_result, compare_project_rules, envelope, load_synthetic_standard
 from .storage import lock
@@ -208,8 +208,12 @@ class Coordinator:
                         and result.get("digest") == digest({"request": request, "sha": result["sha"],
                                                             "checks": result["checks"]}),
                         "stale_evidence", "独立回证必须绑定当前 SHA、判据和签发摘要")
+                check_candidate(repo, request, result["sha"])
                 transition(package, state_version, "ACCEPTED",
-                           evidence={**result, "runId": record["runId"], "environment": "local-synthetic"})
+                           evidence={**result, "runId": record["runId"], "environment": "local-synthetic",
+                                     "workspaceRef": package["workspaceRef"], "projectRef": package["projectRef"],
+                                     "issueRef": package["issueRef"], "baseSha": package["baseSha"],
+                                     "runtime": package["runtime"], "acceptanceDigest": digest(package["acceptance"])})
             elif (package["attempt"] < package["budget"]["attempts"]
                   and package["reworks"] < package["budget"]["reworks"]
                   and package["redispatches"] < package["budget"]["redispatches"]):

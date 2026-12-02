@@ -24,5 +24,11 @@
       "id": "multica-enterprise",
       "kind": "skill"
     }
-  ]
+  ],
+  "livePilot": {
+    "version": "1.5.0-candidate",
+    "entrypoint": "scripts.enterprise.live_cli",
+    "archive": "root-SKILL.md-zip-candidate",
+    "squadTemplate": "squad.example.json"
+  }
 }

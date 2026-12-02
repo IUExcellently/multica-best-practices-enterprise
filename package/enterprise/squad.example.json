@@ -1,0 +1,14 @@
+{
+  "name": "enterprise-pilot-squad",
+  "roleOrder": [
+    "leader",
+    "developer",
+    "reviewer"
+  ],
+  "invocation": "coordinator-owned-child-issues",
+  "permissions": "operator-approved-private",
+  "defaults": {
+    "runtimePerRole": true,
+    "externalSideEffects": false
+  }
+}

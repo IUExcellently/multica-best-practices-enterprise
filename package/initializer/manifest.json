@@ -1,0 +1,10 @@
+{
+  "packageId": "multica-enterprise-initialize",
+  "version": "2.1.0-rc.1",
+  "schemaVersion": 1,
+  "entrypoint": "scripts.enterprise.initializer",
+  "skill": "SKILL.md",
+  "companyAssets": "operator-local-checkout",
+  "integrity": "BUILD-INTEGRITY.json",
+  "evidence": ["build", "import", "configuration-readback", "runtime-validation"]
+}

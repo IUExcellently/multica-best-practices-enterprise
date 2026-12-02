@@ -4,11 +4,28 @@
 
 | Runtime | 本机 / 桌面注册 | 官方候选机制 | 端到端验证 |
 | --- | --- | --- | --- |
-| OpenAI Codex | 0.142.5，在线、私有 | per-run `CODEX_HOME`、原生 session resume、托管 MCP；项目全局 Skill 入口继承需实测 | 待验证 |
-| Claude Code | 2.1.310，在线、私有。发现现有隔离目录中可读的 Skill 入口 | Claude Skills、会话恢复和托管 MCP；检查实际 `CLAUDE_CONFIG_DIR` 与工具默认授权 | 待验证 |
-| Kiro | Kiro CLI 3.3.0，在线、私有 | 官方支持 ACP、会话恢复、托管 MCP、`.kiro/skills/` 注入；全局规范入口待查证 | 待验证 |
-| Qoder | Qoder CLI 1.0.46，在线、私有 | 官方本地 CLI、托管 MCP 与 `.qoder/skills/` 注入。云版另行准入 | 扩展，待验证 |
-| 其他 | unknown | 逐项验证发现、协议、权限与安装方式 | V4 按需 |
+| OpenAI Codex（核心） | 0.142.5，试点注册在线 | 已实现运行时发现和可选 MCP 装配规划 | 待目标 Multica Project Run 验证 |
+| Claude Code（核心） | 2.1.310，试点注册在线 | 已实现运行时发现、原生 Skill 装配和可选 MCP 检查 | 已真实运行验证原生局部研发、Figma 专项走查及授权视觉返工 |
+| Kiro（核心） | 3.7.1，试点注册在线 | 已实现运行时发现和可选 MCP 装配规划 | 待目标 Multica Project Run 验证 |
+| Qoder（扩展） | 1.0.46，试点注册在线 | 已实现扩展发现。原生独立审查和恢复部分兼容 | 早期小队审查、文档复核及认证恢复已真实运行验证 |
+| 其他 | 尚未验证 | 逐项验证发现、协议、权限与安装方式 | 按需 |
+
+## V2.1 RC 能力实况
+
+共用初始化器的发现、规划、增量应用与回滚、Native 阶段判断和 Managed 回归有离线测试。表中的真实运行状态限指定角色和 Project 的历史证据。RC 的修改尚需在平台装配后重新取证。
+
+| 能力 | Codex | Claude Code | Kiro | Qoder |
+| --- | --- | --- | --- | --- |
+| Skill 安装 | 工作区导入已真实核验。目标运行时装配待验证 | 工作区 Skill 与本机 figma-ui-restore 已真实核验 | 工作区导入已真实核验。目标运行时装配待验证 | 工作区资产共享。目标运行时完整装配待验证 |
+| Skill 自动加载 | 尚未从目标 Run 验证 | 已真实验证前端 figma-ui-restore、QA figma-ui-inspection 及 Leader 派发和交付 Skill | 尚未从目标 Run 验证 | 专项 Skill 自动加载尚未验证 |
+| 企业全局规范 | 尚未验证 | 一次 Project Run 报告未加载。企业规则实际执行待独立取证 | 尚未验证 | 尚未验证 |
+| Figma 官方 MCP | 配置规划已实现并离线验证。目标 Run 待读取 | 现有官方 MCP 已真实读取授权节点及截图 | 候选规划已实现并离线验证。目标 Run 待读取 | V2.1 专项装配当前未提供。已有环境独立验证待安排 |
+| Figma OAuth | 目标 Multica Run 尚未验证 | 原账户认证在实际 Project Run 生效 | 目标 Multica Run 尚未验证 | 目标 Figma OAuth 尚未验证 |
+| 浏览器工具 | 尚未从目标 Run 验证 | Chrome DevTools MCP 在开发、独立 QA 和 Reviewer 的 Run 可用 | 尚未从目标 Run 验证 | 早期独立回归实跑 Playwright。Chrome DevTools MCP 待验证 |
+| 原生任务调度 | 注册在线。目标 Run 派发未实测 | 真实 Leader 到开发、QA、Reviewer 的派发及 In Place 目录等待已验证 | 注册在线。目标 Run 派发未实测 | 已验证原生 Reviewer 子任务。完整职责链尚未验证 |
+| 自动唤醒 | 尚未从目标 Run 验证 | 三类阶段完成唤醒已真实验证。历史出现额外补登记，RC 单入口待平台复验 | 尚未从目标 Run 验证 | 早期 Reviewer 完成后实际唤醒 Leader |
+| 实际研发试点 | 尚未验证 | 原生最小闭环、专项 UI 走查、授权返工和交付有真实证据。普通 Figma 新需求的新规则端到端待验证 | 尚未验证 | 部分兼容。真实独立审查及文档复核 |
+| 异常恢复 | 共享策略有离线验证。目标 Run 尚未验证 | 历史同一任务恢复有实际记录。RC 防重、未知结果恢复待平台复验 | 共享策略有离线验证。目标 Run 尚未验证 | 早期认证失败由用户复登后恢复同一任务。无人干预恢复尚未验证 |
 
 本机只读记录：Codex 常见目录 `~/.codex/skills/himate-development-standards`、Kiro 常见目录 `~/.kiro/skills/himate-development-standards` 未见；`~/.agents/skills/himate-development-standards` 是空目录；Claude 路径在同名外层目录下有一层链接，其目标存在 `SKILL.md`。这些观察仅证明所检查路径状态。企业规范源仓的全局 Skill 入口可读，授权试点的目标项目是否处于适用范围、Daemon 上下文是否发现并执行为何内容仍待实测。[官方运行时](https://multica.ai/docs/providers) · [官方 Skills](https://multica.ai/docs/skills)
 
@@ -34,3 +51,7 @@
 V1 分别用三款真实 Runtime 执行相同合成任务，完成 R01/R02/R03/R04/R06/R08 与工作包输入输出校验。可获得的 Runtime 均测试。缺环境或认证逐项标记待验证。在三款均通过前，只披露已验证的实际范围。R05 完整恢复在 V2/V3，R07 成本归因在 V4。
 
 企业 Skill 发现优先按已探测的 Runtime 全局入口，然后检查用户显式指定入口，再检查已验证的隔离加载路径。显式入口可作为项目批准的固定来源，仍须验证身份、来源、摘要及适用范围。公开模板使用配置引用。缺失时提示并提供可核验安装来源、版本摘要和计划，经授权后安装，实际 Run 验证。保护 AGENTS.md、CLAUDE.md、IDE Rules、项目/全局 Skill、Runtime 配置、OpenSpec 和项目技术约束。逐项比对启动前、运行中和退出后，冲突提交双方来源、内容及影响范围，由用户裁决。
+
+V1.5 的真实候选通过 Multica 管理运行。角色配置分别绑定获准 Runtime ID 与模型。Coordinator 对照平台 Run 的 Agent、Runtime 和评论来源，之后才处理角色结果。配置里的模型名是期望值。三款 Runtime 的认证、实际模型、可执行性、Skills 导入与工具权限仍需各自实测。[V1.5 操作与证据](v1.5-pilot.md)
+
+用户显式选择模型与账户。绑定核验前置于正常研发，同一 Agent 可换 Runtime 或模型，待验证新绑定不覆盖已发送 Run。

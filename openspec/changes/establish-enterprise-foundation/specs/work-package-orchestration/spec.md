@@ -61,3 +61,36 @@ Leader MUST 记录选档、角色、依赖和行动意图。执行入口 MUST �
 #### Scenario: 运行中项目停止
 - **WHEN** 项目停止或任务取消已生效且迟到事件尝试派发
 - **THEN** 停止新动作并回读在途，关闭事件不生成新 Run。
+
+### Requirement: 原生 Issue 分配接入真实工作包
+
+已启用的试点 Project SHALL 支持一次性后台入口接管分配给其 Enterprise Leader 的原始需求父 Issue。接管前 MUST 核验 Project、负责人、审批、隔离条件和既有父 Run，保留主动停止、取消和幂等。
+
+#### Scenario: Desktop 分配 Backlog 任务
+
+- **WHEN** 获准的 Backlog 父 Issue 分配给 Enterprise Leader，且父 Issue 没有普通 Run
+- **THEN** 后台协调器自动创建一个受管工作包和受管 Leader Run，并续跑后续生命周期
+
+#### Scenario: 普通 Run 已存在
+
+- **WHEN** 原生父 Run 尚未结束，或没有可信的初始化信号或逐任务恢复证据
+- **THEN** 协调器等待或要求对账，禁止重复派发
+
+#### Scenario: 从原生父 Run 接管
+
+- **WHEN** 人工分配启动了原生父 Run，Leader 发布经过谱系核验的初始化信号并结束
+- **THEN** 协调器核验安全条件和仓库基线后创建唯一工作包，并重用已确认的派发记录
+
+#### Scenario: 恢复旧版 Leader 的缺字段回证
+
+- **WHEN** 旧父 Run 已结束，且逐任务恢复批准与需求、Run、候选基线和副作用对账匹配
+- **THEN** 协调器可接管该父 Issue，并保持受管 binding 验证
+
+### Requirement: 原生低风险研发入口
+
+Enterprise SHALL 提供显式归属的 Native Workflow，以 Project 中的原始需求 Issue、Multica 子任务、分配、评论及原生唤醒协调最小研发闭环。Managed Workflow 的授权、工作包及隔离要求 MUST 保持原有作用域。
+
+#### Scenario: 已标记的原生试点
+
+- **WHEN** 获准的 Native 父 Issue 分配给 Leader 或其 Squad
+- **THEN** Leader 依据实际资料作业，受管入口拒绝接管同一 Issue，原生运行证据与 Level B 分别记录

@@ -6,4 +6,4 @@ contract: v1
 
 # fast-track
 
-Low risk, clear scope, and independent verification. Run Leader, Developer, Reviewer, and SHA-bound delivery.
+Native keeps the three-role sequential flow, real regression checks and independent document review. Managed retains its enforced gates.

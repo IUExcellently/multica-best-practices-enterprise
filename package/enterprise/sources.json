@@ -3,25 +3,98 @@
   "entries": [
     {
       "paths": [
+        "package/skills/multica-review-backend/SKILL.md",
+        "package/skills/multica-review-backend/LICENSE"
+      ],
+      "source": "https://github.com/it235/multica-best-practices/tree/1424872e13725bc052c1b9017f877057dba678f4/templates/zh_CN/skills/reviewer/multica-review-backend",
+      "revision": "1424872e13725bc052c1b9017f877057dba678f4",
+      "license": "MIT",
+      "licenseStatus": "按原样分发，独立归档携带上游版权声明和许可"
+    },
+    {
+      "paths": [
         "scripts/enterprise/**",
         "scripts/checks/**",
         "package/enterprise/**",
+        "package/initializer/**",
         "templates/**",
         "config/**",
         "schemas/**",
-        "tests/**"
+        "tests/**",
+        "package/skills/enterprise-*/**",
+        "package/skills/figma-ui-inspection/SKILL.md"
       ],
       "source": "original-implementation",
-      "revision": "V1-MVP",
+      "revision": "V1.5-candidate / V2.1-candidate",
       "license": null,
-      "licenseStatus": "仓库尚无公开授权许可声明，本轮未复制第三方实现"
+      "licenseStatus": "此项为 Enterprise 自有实现，仓库尚无适用于自有实现的公开许可声明"
+    },
+    {
+      "paths": [
+        "package/skills/multica-technical-design/SKILL.md",
+        "package/skills/multica-technical-design/LICENSE"
+      ],
+      "source": "https://github.com/it235/multica-best-practices/blob/1424872e13725bc052c1b9017f877057dba678f4/templates/zh_CN/skills/architect/multica-technical-design/SKILL.md",
+      "revision": "1424872e13725bc052c1b9017f877057dba678f4",
+      "license": "MIT",
+      "licenseStatus": "试点适配保留原归属，移除外部同步要求和依赖"
+    },
+    {
+      "paths": [
+        "package/skills/multica-frontend-impl/SKILL.md",
+        "package/skills/multica-frontend-impl/LICENSE"
+      ],
+      "source": "https://github.com/it235/multica-best-practices/blob/1424872e13725bc052c1b9017f877057dba678f4/templates/zh_CN/skills/frontend/multica-frontend-impl/SKILL.md",
+      "revision": "1424872e13725bc052c1b9017f877057dba678f4",
+      "license": "MIT",
+      "licenseStatus": "试点适配保留原归属，移除外部同步要求和依赖"
+    },
+    {
+      "paths": [
+        "package/skills/multica-backend-impl/SKILL.md",
+        "package/skills/multica-backend-impl/LICENSE"
+      ],
+      "source": "https://github.com/it235/multica-best-practices/blob/1424872e13725bc052c1b9017f877057dba678f4/templates/zh_CN/skills/backend/multica-backend-impl/SKILL.md",
+      "revision": "1424872e13725bc052c1b9017f877057dba678f4",
+      "license": "MIT",
+      "licenseStatus": "试点适配保留原归属，移除外部同步要求和依赖"
+    },
+    {
+      "paths": [
+        "package/skills/multica-test-t1-design/SKILL.md",
+        "package/skills/multica-test-t1-design/LICENSE"
+      ],
+      "source": "https://github.com/it235/multica-best-practices/blob/1424872e13725bc052c1b9017f877057dba678f4/templates/zh_CN/skills/tester/multica-test-t1-design/SKILL.md",
+      "revision": "1424872e13725bc052c1b9017f877057dba678f4",
+      "license": "MIT",
+      "licenseStatus": "试点适配保留原归属，移除外部同步要求和依赖"
     }
   ],
   "externalReferences": [
     {
+      "source": "operator-authorized-external-figma-ui-restore-checkout",
+      "revision": "从获准 Git 源记录实际修订",
+      "use": "仅在获准 Runtime 装配独立 Skill 入口和支持文件，不随公开包发布"
+    },
+    {
+      "source": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/",
+      "revision": "官方 Remote MCP 说明",
+      "use": "官方端点与 Runtime OAuth 入口参考"
+    },
+    {
+      "source": "operator-local-company-checkout",
+      "revision": "用户在装配时指定或回读实际 Git HEAD",
+      "use": "在授权环境按实际 Starter 读取本地角色、Skill 和装配路径；仓外私有叠加指令"
+    },
+    {
       "source": "https://github.com/multica-ai/multica/blob/v0.13.0/CLI_AND_DAEMON.md",
       "revision": "v0.13.0",
       "use": "behavioral-reference-only"
+    },
+    {
+      "source": "https://github.com/it235/multica-best-practices",
+      "revision": "1424872",
+      "use": "assembly and specialization reference; copied assets individually declared"
     }
   ],
   "restricted": "公司专有实现未引入。正式对外复用许可需由仓库权利方声明。"

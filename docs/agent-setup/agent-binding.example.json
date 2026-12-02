@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "assemblyMode": "semi-automatic",
+  "roles": [
+    {"roleId": "enterprise-leader", "agentId": null, "runtimeId": null, "runtime": null, "model": null, "provider": null, "accountRef": null, "daemonRef": null, "bindingSource": "user", "bindingStatus": "pending"},
+    {"roleId": "enterprise-developer", "agentId": null, "runtimeId": null, "runtime": null, "model": null, "provider": null, "accountRef": null, "daemonRef": null, "bindingSource": "user", "bindingStatus": "pending"},
+    {"roleId": "enterprise-reviewer", "agentId": null, "runtimeId": null, "runtime": null, "model": null, "provider": null, "accountRef": null, "daemonRef": null, "bindingSource": "user", "bindingStatus": "pending"}
+  ]
+}

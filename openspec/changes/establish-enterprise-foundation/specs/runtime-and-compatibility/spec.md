@@ -37,3 +37,25 @@ V1 MUST 提供 Codex、Claude Code、Kiro 的统一适配与独立基础实测�
 #### Scenario: 有版本缺失用量或测试未执行
 - **WHEN** 候选试验无可用数据或尚未运行
 - **THEN** 明示 unknown 或待验证，并保留原因
+
+### Requirement: 用户自主绑定与在途回读
+
+系统 MUST 以真实 Agent 与 Workspace ID、角色 Prompt、实际模型配置和 Runtime 读面校验绑定。未获明确模型、账户和预算授权时 MUST 阻止调用。绑定变化仅可用于经过复验的新任务，在途 Run MUST 保留原绑定。
+
+#### Scenario: 用户在 Run 已发送后修改模型
+- **WHEN** Agent 当前模型与旧 Run 的绑定不同
+- **THEN** 回读按发送时的绑定验证，新的派发只使用经重新验证且已批准的绑定。
+
+### Requirement: 项目资源及 Git 执行边界
+
+Enterprise SHALL 识别 GitHub 仓库、无 Git 的本地目录、无远端的本地 Git 仓库和带远端的本地 Git 仓库。系统 SHALL 优先验证 Multica 原生 Worktree，非 Git 目录仅按授权串行 In Place。仓库归属校验 SHALL 独立于 Git 写权限。
+
+#### Scenario: 试点使用带远端的 Worktree
+
+- **WHEN** GitHub 或本地资源、Daemon、仓库地址、Worktree 元数据和文件范围与授权相符
+- **THEN** 系统允许本地分支、提交和独立候选 SHA 验收；资源关联不会授予 Push 或远端配置修改权限
+
+#### Scenario: 模型和宿主边界缺少证据
+
+- **WHEN** 用户选择继承当前 Runtime 默认模型，或者合成隔离探针已通过但实际 Daemon 子进程边界未验证
+- **THEN** 系统只记录可核对的默认配置，不猜测模型名称；未验证的真实隔离或费用预算仍阻止 Run

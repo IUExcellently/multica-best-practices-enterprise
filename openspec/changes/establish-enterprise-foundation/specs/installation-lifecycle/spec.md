@@ -29,3 +29,25 @@
 #### Scenario: Skill 无法发起受保护装配
 - **WHEN** Desktop Skill 缺少已授权装配工具
 - **THEN** 输出解释与可验证替代方式，保持工作区原状。
+
+### Requirement: 流程模式与等待用户绑定
+
+系统 MUST 默认 Semi-Automatic；没有经确认的未绑定创建权限或接口时回退 Manual，并提供三个独立角色材料。Automatic MUST 明确获得对应角色、Runtime、模型、账户、Daemon 及费用授权。初始化等待状态必须持久化。
+
+#### Scenario: 创建 Agent 必须指定 Runtime
+- **WHEN** 平台无法创建未绑定 Agent
+- **THEN** 呈现 Manual、保留既有资源和试点阶段，用户手动选择模型后按真实数据回读。
+
+### Requirement: 同工作区的多项目复用
+
+Enterprise SHALL 允许不同 Project 复用同一 Workspace 内经核对的 Agent、Squad 和 Skill。每次任务 SHALL 根据父 Issue 回读 Project 和获准资源，独立绑定项目目录、Daemon、执行模式、基线、工作包和验收证据。
+
+#### Scenario: 现有资源可复用
+
+- **WHEN** 操作员为同一 Workspace 的另一个 Project 配置已批准的 Squad、Agent 和 Skill ID
+- **THEN** 系统回读其归属和角色，不重复创建资源，并将工作包、状态和证据写入目标 Project 的独立作用域
+
+#### Scenario: 反馈属于其他项目
+
+- **WHEN** 当前父 Issue、Project 资源、实际目录或 Run 证据无法与批准的项目上下文匹配
+- **THEN** 系统 SHALL 阻塞当前执行，并保留原配置和已有资源

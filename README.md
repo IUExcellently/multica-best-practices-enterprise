@@ -1,6 +1,19 @@
-# Multica Enterprise 融合版本
+# Multica Enterprise V2
 
-本项目是基于 Multica 的企业级多智能体自动化软件研发能力增强框架。正常、低风险、已授权的需求进入自主派发、交接、审查、测试、返工和交付。当前交付为 V0 复审与 V1 实施设计。公司定制版提供工作包、授权、证据及实施工具的基础，开源版提供流程裁剪、平台适配与独立验证方法。Multica 承载 Issue、Agent、Squad 和 Run，融合层控制工作包版本、派发条件、证据与权限。
+统一初始化 Skill 和离线安装包候选版本为 `2.1.0-rc.1`。使用同一入口进行只读发现、安装、升级、修复、回滚和配置健康检查。实际装配需经逐项授权。 [初始化与五套 Starter](docs/install-lifecycle.md#统一初始化-skill) · [运行时兼容矩阵](docs/runtime-compatibility.md) · [变更日志](CHANGELOG.md)
+
+在 Multica 提交普通需求和 Figma URL 或 File Key + Node ID，分配给 Leader。前端完成后，Leader 核对真实设计读取、候选 SHA 和浏览器自测，再自动派发独立 UI 走查。QA 核查实际 CSS，默认报告后等待修复确认，明确授权的局部问题可自动返工。 [Figma 流程与 Runtime 兼容性](docs/figma-workflow.md) · [专项走查报告模板](package/skills/figma-ui-inspection/SKILL.md#走查报告模板)
+
+公司版是 Native 研发架构及装配基线。通过本地公司仓复用原有 Agent、Skill、Starter 和安装入口，按需增加 Enterprise 的原生派发、有限恢复和同版本成品交付。公共仓包含角色适配材料、获准的社区 Skill 与自主实现。公司指令和内部工具配置由公司授权环境提供。 [融合矩阵](docs/fusion-decision-matrix.md)
+
+## 研发运行模式
+
+- **Native Workflow** 是普通研发优先入口。用户在获准的 Native 专用 Project 提交普通 Issue 和资料并分配现有 Leader 或 Squad。Leader 选择公司 Starter、组织阶段和独立验证，平台原生事件负责衔接。共用入口继续支持历史标记。
+- **Managed Workflow** 用于需要严格授权、独立证据、宿主隔离和 Level B 的任务。保留 Coordinator、工作包、状态账本和门禁。两个模式独立取证，既有受管任务不会因原生试点而改道。
+
+详见 [原生研发流程](docs/native-workflow.md)。
+
+本项目是基于 Multica 的 AI 多智能体自主软件研发协作框架。Multica 承载 Issue、Agent、Squad 和 Run。角色与 Skill 定义研发职责，独立的受管能力提供版本、授权及证据约束。当前 V1 合成本地 MVP 已验收，V1.5 同时保留本地契约和真实试点记录。
 
 ## V1 本地 MVP
 
@@ -12,31 +25,38 @@
 | 审阅内容 | 入口 |
 | --- | --- |
 | 平台现状与原生能力 | [能力矩阵](docs/platform-capability-matrix.md)、[平台探测](docs/platform-detection.md)、[版本兼容](docs/version-compatibility-matrix.md) |
-| 两版融合与角色边界 | [逐文件决策](docs/fusion-decision-matrix.md)、[角色设计](docs/agent-role-design.md) |
+| 三版融合与角色边界 | [逐文件决策](docs/fusion-decision-matrix.md)、[角色设计](docs/agent-role-design.md) |
 | 核心控制与合入验收 | [目标架构](docs/target-architecture.md)、[工作包](docs/work-package-protocol.md)、[状态机](docs/task-state-machine.md)、[权限](docs/security-and-permissions.md) |
 | 跨版本长期约束 | [注册表](docs/capability-registry.md)、[提供者](docs/provider-architecture.md)、[安全降级](docs/fallback-strategy.md)、[升级迁移](docs/provider-migration.md) |
 | 运行验证与实施 | [运行时](docs/runtime-compatibility.md)、[基准方案](docs/benchmark-plan.md)、[兼容测试](docs/compatibility-testing.md)、[路线与 V1 文件](docs/implementation-roadmap.md)、[验收与确认事项](docs/acceptance-criteria.md) |
 | 开发前确认 | [架构决策记录](docs/architecture-decisions/README.md)、[提案](openspec/changes/establish-enterprise-foundation/proposal.md)、[设计](openspec/changes/establish-enterprise-foundation/design.md)、[实施任务](openspec/changes/establish-enterprise-foundation/tasks.md) |
 
-## 本地目录
+## 目录与 V1.5 入口
 
-```text
-multica-best-practices-enterprise/
-├── README.md
-├── docs/
-│   └── architecture-decisions/
-└── openspec/
-    ├── config.yaml
-    ├── specs/
-    └── changes/establish-enterprise-foundation/
-        ├── proposal.md
-        ├── design.md
-        ├── tasks.md
-        └── specs/
+- `scripts/enterprise/` 提供合成 CLI 和独立的 `live_cli` 接入口。
+- `config/`、`schemas/` 和 `templates/` 保存配置示例、协议和双语角色。
+- `package/enterprise/` 保存 Skill、来源清单及小队模板。
+- `tests/` 与 `scripts/checks/` 保存隔离夹具、契约及回归质量门。
+- `docs/` 与 `openspec/` 保存实施、验收、兼容性和任务记录。
+
+[V1.5 本地构建、真实试点指南及授权清单](docs/v1.5-pilot.md)。Level B 由实际目标试点另行验收。
+
+[三角色创建材料与 Runtime 绑定](docs/agent-setup/README.md)。首次装配默认 Semi-Automatic，平台要求创建时绑定 Runtime 则回退 Manual。
+
+## 专业研发资产融合
+
+在 Enterprise 仓根目录使用现有的本地公司仓生成装配预演。
+
+```sh
+python3 -B -m scripts.enterprise.company_assembly \
+  --company-repo /path/to/company-multica-checkout \
+  --starter software-development --role frontend-developer --role tester
+python3 -B -m scripts.checks.v1
 ```
 
-V1 确认后按需引入公司版同路径的 `templates/{zh_CN,en_US}/`、`scripts/multica-sync/`、`scripts/checks/`，以及融合仓专用 CI 入口。V1 计划在 `schemas/` 落工作包契约、在 `scripts/enterprise/` 放最小执行入口与提供者，实际语言和存储随验证结果定。运行状态和测试产物放在经授权的项目隔离空间。两原始仓各自保留。
+V2 增量已在本地源码、合成框架测试和两种语言的五套真实 Starter 预演中核验。MULTBPEN-2 和 MULTBPEN-6 为历史 Fast Track 兼容基线。新模板的线上装配、专业角色实际联调、V2 全链路无人工运行与 Level B 待验证。
 
-2026-11-27 的证据覆盖桌面端、内置 CLI、Daemon 连接及已注册 Runtime。Server 精确构建号与授权测试项目仍待取得。受控写入、故障注入和三版本基准均待验证。本轮仅交付设计，真实平台写入需另行授权。
-
-安装设计见[生命周期](docs/install-lifecycle.md)，试点与授权见[试点方案](docs/benchmark-plan.md#v1-独立合成试点)。
+- [专业研发小队、角色 Instructions 和 Skill 装配](docs/agent-setup/README.md)
+- [增量装配、升级及回滚](docs/install-lifecycle.md#公司基线装配与升级)
+- [资产融合决策及业务试点](docs/fusion-decision-matrix.md)
+- [OpenSpec 专业小队变更](openspec/changes/fuse-professional-agent-assets/proposal.md)

@@ -1,0 +1,64 @@
+{
+  "environment": "multica-pilot",
+  "server": "https://multica.example.invalid",
+  "profile": "enterprise-test",
+  "workspace": "11111111-1111-1111-1111-111111111111",
+  "project": "22222222-2222-2222-2222-222222222222",
+  "prefix": "enterprise-pilot",
+  "repo": "/private/tmp/enterprise-live-pilot",
+  "baseSha": "0000000000000000000000000000000000000000",
+  "allowedPaths": [
+    "index.html",
+    "app.js",
+    "style.css"
+  ],
+  "roles": {
+    "leader": {
+      "agentId": null,
+      "runtime": null,
+      "runtimeId": null,
+      "model": null
+    },
+    "developer": {
+      "agentId": null,
+      "runtime": null,
+      "runtimeId": null,
+      "model": null
+    },
+    "reviewer": {
+      "agentId": null,
+      "runtime": null,
+      "runtimeId": null,
+      "model": null
+    }
+  },
+  "checks": {
+    "live-01": [
+      "filter-control",
+      "empty-state"
+    ],
+    "live-02": [
+      "email-type",
+      "status-announcement"
+    ]
+  },
+  "standards": {
+    "source": null,
+    "sha256": null
+  },
+  "budget": {
+    "observeSeconds": 45,
+    "packageSeconds": 3600
+  },
+  "assemblyMode": "semi-automatic",
+  "projectResource": {
+    "id": "33333333-3333-3333-3333-333333333333",
+    "type": "local_directory",
+    "daemonId": "44444444-4444-4444-4444-444444444444",
+    "executionMode": "worktree",
+    "git": true
+  },
+  "expectedRemotes": {},
+  "squadId": "55555555-5555-5555-5555-555555555555",
+  "skillId": "66666666-6666-6666-6666-666666666666"
+}

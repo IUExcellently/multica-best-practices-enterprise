@@ -1,0 +1,191 @@
+{
+  "version": "2.0-company-baseline-candidate",
+  "workflow": "native",
+  "companyBaseline": {
+    "source": "operator-local-checkout",
+    "entrypoints": {
+      "install": "scripts/multica-sync/install.py",
+      "bootstrap": "scripts/multica-sync/bootstrap_squad.py"
+    },
+    "starters": {
+      "software-development": "squad-bootstrap.example.json",
+      "software-development-professional": "squad-bootstrap.software-development-professional.example.json",
+      "bug-fix": "squad-bootstrap.bug-fix.example.json",
+      "refactor": "squad-bootstrap.refactor.example.json",
+      "investigate": "squad-bootstrap.investigate.example.json"
+    },
+    "modeMapping": {
+      "fast-track": "bug-fix",
+      "standard": "software-development",
+      "full-lifecycle": "software-development-professional"
+    },
+    "enhancements": {
+      "leader": ["multica-enterprise", "enterprise-native-dispatch", "enterprise-delivery-evidence"],
+      "tester": ["enterprise-delivery-evidence"],
+      "reviewer": ["enterprise-delivery-evidence"]
+    },
+    "optionalEnhancements": {
+      "tester": ["figma-ui-inspection"]
+    }
+  },
+  "baseline": {
+    "leader": "enterprise-leader.md",
+    "developer": "enterprise-developer.md",
+    "reviewer": "enterprise-reviewer.md"
+  },
+  "leaderCandidate": "professional-leader.md",
+  "squad": "professional-squad.md",
+  "profiles": {
+    "fast-track": {
+      "baseline": [
+        "leader",
+        "developer",
+        "reviewer"
+      ],
+      "candidates": []
+    },
+    "standard": {
+      "baseline": [
+        "leader",
+        "reviewer"
+      ],
+      "candidates": [
+        "architect",
+        "frontend-developer",
+        "backend-developer",
+        "tester",
+        "frontend-reviewer",
+        "backend-reviewer"
+      ]
+    },
+    "full-lifecycle": {
+      "baseline": [
+        "leader",
+        "reviewer"
+      ],
+      "candidates": [
+        "product-manager",
+        "architect",
+        "designer",
+        "frontend-developer",
+        "backend-developer",
+        "tester",
+        "devops",
+        "product-reviewer",
+        "arch-reviewer",
+        "design-reviewer",
+        "frontend-reviewer",
+        "backend-reviewer",
+        "test-reviewer"
+      ]
+    }
+  },
+  "roles": {
+    "product-manager": {
+      "instructions": "professional-product-manager.md",
+      "name": "Enterprise Product Manager",
+      "skills": [
+        "multica-pm-requirement-spec"
+      ]
+    },
+    "architect": {
+      "instructions": "professional-architect.md",
+      "name": "Enterprise Architect",
+      "skills": [
+        "multica-technical-design"
+      ]
+    },
+    "designer": {
+      "instructions": "professional-designer.md",
+      "name": "Enterprise UI/UX Designer",
+      "skills": [
+        "multica-design-ui-impl"
+      ]
+    },
+    "frontend-developer": {
+      "instructions": "professional-frontend-developer.md",
+      "name": "Enterprise Frontend Developer",
+      "skills": [
+        "multica-frontend-impl"
+      ]
+    },
+    "backend-developer": {
+      "instructions": "professional-backend-developer.md",
+      "name": "Enterprise Backend Developer",
+      "skills": [
+        "multica-backend-impl"
+      ]
+    },
+    "tester": {
+      "instructions": "professional-tester.md",
+      "name": "Enterprise QA",
+      "skills": [
+        "multica-test-t1-design",
+        "enterprise-delivery-evidence"
+      ]
+    },
+    "devops": {
+      "instructions": "professional-devops.md",
+      "name": "Enterprise DevOps",
+      "skills": []
+    },
+    "product-reviewer": {
+      "instructions": "professional-product-reviewer.md",
+      "name": "Enterprise Product Reviewer",
+      "skills": [
+        "multica-review-product",
+        "enterprise-delivery-evidence"
+      ]
+    },
+    "arch-reviewer": {
+      "instructions": "professional-arch-reviewer.md",
+      "name": "Enterprise Architecture Reviewer",
+      "skills": [
+        "multica-review-architect",
+        "enterprise-delivery-evidence"
+      ]
+    },
+    "design-reviewer": {
+      "instructions": "professional-design-reviewer.md",
+      "name": "Enterprise Design Reviewer",
+      "skills": [
+        "multica-review-designer",
+        "enterprise-delivery-evidence"
+      ]
+    },
+    "frontend-reviewer": {
+      "instructions": "professional-frontend-reviewer.md",
+      "name": "Enterprise Frontend Reviewer",
+      "skills": [
+        "multica-review-frontend",
+        "enterprise-delivery-evidence"
+      ]
+    },
+    "backend-reviewer": {
+      "instructions": "professional-backend-reviewer.md",
+      "name": "Enterprise Backend Reviewer",
+      "skills": [
+        "multica-review-backend",
+        "enterprise-delivery-evidence"
+      ]
+    },
+    "test-reviewer": {
+      "instructions": "professional-test-reviewer.md",
+      "name": "Enterprise Test Reviewer",
+      "skills": [
+        "multica-review-test",
+        "enterprise-delivery-evidence"
+      ]
+    }
+  },
+  "independentSkills": [
+    "enterprise-native-dispatch",
+    "enterprise-delivery-evidence",
+    "figma-ui-inspection"
+  ],
+  "approval": {
+    "apply": "manual-after-approval",
+    "modelBinding": "operator",
+    "externalSideEffects": false
+  }
+}

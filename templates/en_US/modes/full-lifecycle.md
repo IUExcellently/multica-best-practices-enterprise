@@ -6,4 +6,4 @@ contract: v1
 
 # full-lifecycle
 
-High risk, migrations, production, or cross-system work requires specialist review and explicit approval. Contract only in V1, expanded execution in V2.
+The Native candidate exercises specialist collaboration within the approved scope. Enable product, architecture, design, development, QA, specialist review and approved DevOps as needed. Escalated risks and cross-environment actions require approval. Managed Full Lifecycle execution is pending.
