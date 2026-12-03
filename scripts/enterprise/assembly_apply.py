@@ -6,7 +6,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .assembly_inventory import read_workspace
-from .assembly_lifecycle import VERSION, agent_guard, busy, fingerprint, indexed, operation, skill_users
+from .assembly_lifecycle import (VERSION, agent_guard, busy, fingerprint, indexed, member_role_matches,
+                                operation, runtime_online, skill_users)
 from .contract import digest, require, safe_path
 from .live_policy import uuid
 from .storage import lock
@@ -22,7 +23,7 @@ def action_key(plan, action):
 
 
 def validate_plan(plan):
-    require(plan.get("version") == VERSION
+    require(plan.get("version") in {"2.1.0-rc.1", "2.1.0-rc.2", VERSION}
             and plan.get("planDigest") == digest({k: v for k, v in plan.items() if k != "planDigest"}),
             "plan_changed", "计划内容与摘要不一致")
     actions = plan["actions"]
@@ -47,6 +48,7 @@ def approved_actions(plan, grant, binary_digest):
     actions = [row for row in plan["actions"] if row["actionId"] in approved]
     # 指令及公司 Skill 流向真实 Workspace 前还要明确确认私有资产范围。
     private = any(row["kind"].endswith("instructions") or row["guard"].get("origin") == "company-local"
+                  or row["guard"].get("privateContent") is True
                   for row in actions)
     require(not private or grant.get("privateAssetsApproved") is True,
             "permission_denied", "授权未覆盖向目标 Workspace 装配公司私有内容")
@@ -57,6 +59,8 @@ def check_agent(snapshot, rid, guard):
     agent = snapshot["agents"].get(rid)
     require(agent and not agent.get("archived_at") and not busy(snapshot, rid)
             and agent_guard(agent) == guard["agent"], "plan_changed", "Agent 归属、绑定或运行状态已变化")
+    if guard.get("runtimeOnline") and not guard.get("originKey"):
+        require(runtime_online(snapshot, agent), "plan_changed", "Agent Runtime 不再在线")
     shared = any(member["member_id"] == rid for sid, squad in snapshot["squads"].items()
                  if sid != guard.get("allowedSquad") and not squad.get("archived_at") for member in squad["members"])
     require(not shared, "plan_changed", "Agent 当前由其他小队共享")
@@ -125,14 +129,19 @@ def current_squad(snapshot, action):
     agent = snapshot["agents"].get(actor)
     require(squad["leader_id"] == guard["leader"] and agent and agent["runtime_bound"]
             and not busy(snapshot, actor), "plan_changed", "小队 Leader 或新增成员绑定与状态变化")
+    if guard.get("runtimeOnline") and not guard.get("originKey"):
+        require(runtime_online(snapshot, agent), "plan_changed", "新增 Squad 成员 Runtime 不再在线")
     new_role = action["after"] or action["before"]
-    require(all(key == actor or value != new_role for key, value in members.items()),
+    require(not guard.get("exclusiveRole", True) or all(key == actor or not member_role_matches(
+        value, guard.get("roleAlias", new_role), new_role) for key, value in members.items()),
             "plan_changed", "小队已有该角色")
     return members.get(actor), {"resourceId": rid}
 
 
 def same_value(action, a, b):
     if isinstance(a, str) and isinstance(b, str):
+        if action["kind"] == "squad-member":
+            return member_role_matches(a, action["guard"].get("roleAlias", b), b)
         return a.strip() == b.strip()
     if action["kind"] == "skill-import" and isinstance(a, dict) and isinstance(b, dict):
         return fingerprint("skill", a) == fingerprint("skill", b)

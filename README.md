@@ -1,6 +1,6 @@
 # Multica Enterprise V2
 
-统一初始化 Skill 和离线安装包候选版本为 `2.1.0-rc.1`。使用同一入口进行只读发现、安装、升级、修复、回滚和配置健康检查。实际装配需经逐项授权。 [初始化与五套 Starter](docs/install-lifecycle.md#统一初始化-skill) · [运行时兼容矩阵](docs/runtime-compatibility.md) · [变更日志](CHANGELOG.md)
+统一初始化 Skill 和离线安装包候选版本为 `2.1.0-rc.3`。使用同一入口进行公司资产盘点、只读发现、安装、升级、修复、回滚和配置健康检查。实际装配需经逐项授权。 [初始化与五套 Starter](docs/install-lifecycle.md#统一初始化-skill) · [运行时兼容矩阵](docs/runtime-compatibility.md) · [变更日志](CHANGELOG.md)
 
 在 Multica 提交普通需求和 Figma URL 或 File Key + Node ID，分配给 Leader。前端完成后，Leader 核对真实设计读取、候选 SHA 和浏览器自测，再自动派发独立 UI 走查。QA 核查实际 CSS，默认报告后等待修复确认，明确授权的局部问题可自动返工。 [Figma 流程与 Runtime 兼容性](docs/figma-workflow.md) · [专项走查报告模板](package/skills/figma-ui-inspection/SKILL.md#走查报告模板)
 
@@ -45,16 +45,16 @@
 
 ## 专业研发资产融合
 
-在 Enterprise 仓根目录使用现有的本地公司仓生成装配预演。
+在 Enterprise 仓根目录使用已获准的本地公司仓。初始化器支持五套 Starter、完整资源池和自选角色，保留原指令、Skill 传递依赖及可导入的受 Git 跟踪支持文件。现有七角色小队使用明确的 ID 映射进行增量预演。
 
 ```sh
-python3 -B -m scripts.enterprise.company_assembly \
+python3 -B -m scripts.enterprise.initializer catalog \
   --company-repo /path/to/company-multica-checkout \
-  --starter software-development --role frontend-developer --role tester
+  --output /path/to/private/catalog.json
 python3 -B -m scripts.checks.v1
 ```
 
-V2 增量已在本地源码、合成框架测试和两种语言的五套真实 Starter 预演中核验。MULTBPEN-2 和 MULTBPEN-6 为历史 Fast Track 兼容基线。新模板的线上装配、专业角色实际联调、V2 全链路无人工运行与 Level B 待验证。
+公司资产覆盖以本地 Git 快照为依据。rc.3 固化作用域明确的原生完成和 Figma 裁决，并核查派发目标的 Runtime 是否在线。线上装配、角色实际加载及新版完整链路需分别验收。MULTBPEN-2 和 MULTBPEN-6 保留为历史 Fast Track 运行基线。
 
 - [专业研发小队、角色 Instructions 和 Skill 装配](docs/agent-setup/README.md)
 - [增量装配、升级及回滚](docs/install-lifecycle.md#公司基线装配与升级)

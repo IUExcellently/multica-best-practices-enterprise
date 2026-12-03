@@ -38,12 +38,17 @@ V1 重点为 install、initialize、diagnose、validate 的最小闭环与失败
 | 场景 | 命令与处理 |
 | --- | --- |
 | 发现 | `discover --snapshot <新快照>`。有多个上下文时加 `--profile`、`--workspace`、`--project`。选择只读查询现有会话。 |
+| 公司资产盘点 | `catalog --company-repo <本地公司仓> --company-revision <完整 SHA> --output <私有目录/清单.json>`。列出五套 Starter、全部角色、Skill 闭包、支持文件和 SHA。正文中的 Skill 引用可用于依赖审阅，挂载以 Starter 配置和声明依赖为准。 |
 | 首次安装 | `preview --operation install --snapshot <快照> --company-repo <本地公司仓> --starter <Starter> --plan <新计划>`。缺角色用 `materials` 导出完整指令，用户创建并手动绑定 Runtime、模型与账户。现有 Agent 或 Skill 的内容改动走升级流程。 |
+| 全量资源池和自选角色 | 将 `--starter` 换为 `--resource-pool`。省略 `--role` 预演全部公司 Agent 和 Skill。重复 `--role` 选择角色和所需依赖，如 `--role knowledge-admin`。资源池阶段独立筹备角色和 Skill。 |
 | 升级与修复 | 在相同预演入口选择 `--operation upgrade` 或 `repair`，并传入经确认的 `--mapping`。对关联错误、同名内容差异、禁用挂载、活动任务及共享资源分别出具缺口与最小差异。 |
 | 应用与回读 | `apply --plan <计划> --approval <授权文件> --state-dir <私有目录>`。授权绑定 Workspace、Project、CLI 文件、计划摘要、明确动作和有效期。完成后重新发现，再运行 `health --snapshot <新快照> --plan <计划>`。 |
 | 回滚与卸载 | `rollback-plan` 或 `uninstall-plan --plan <原计划> --state-dir <原目录> --output <新计划>`，按已确认的动作逆序生成反向计划，再经确认应用。保留用户原有资源和被引用对象，保留历史 Issue。 |
+| 派发核对 | `dispatch --snapshot <新快照> --plan <装配计划> --facts <Native 分诊事实>`。资源池计划补充 `--squad <获准 UUID>`。核对父 Issue、Project、Squad 和角色后返回各阶段的精确 `expectedActorId` 或阻塞原因。后续沿用原生派发及防重。 |
 
 私有映射可包含 `agents`、`skills` 的逻辑名到 UUID 字典、`squad` UUID、拟新建的 `squadName`，以及保持原指令的 `preserveInstructions`。映射只说明意向，快照和平台重新回读提供证据。同一 Workspace 复用 Agent 与 Skill，某一 Project 的健康检查仍要求独立的 Project 关联。通用指令中使用可信项目上下文，业务代码路径仍由项目资源提供。
+
+既有非基线指令需比较原文。用户同意某个已映射角色的差异后，以 `acceptInstructionDiff` 列出该角色。已有小队原文差异通过映射中的 `acceptSquadDiff: true` 决定。公司完成唤醒与 Enterprise 父子 Issue 推进产生重叠，公司的 Figma PAT 路径也有独立授权要求。`contractConflicts` 保存影响和来源。用户同意 Native 融合规则后，在 `conflictDecisions` 中把已决定的键 `completion-wakeup` 或 `figma-provider` 设为 `enterprise-native`，重新预演并审核具体动作。使用公司原流程的环境继续使用其原始 Starter 及 Bootstrap。
 
 私有授权文件字段为 `scope`、`planDigest`、`cliSha256`、`actionIds` 和带时区的 `expiresAt`。涉及公司内容还需要 `privateAssetsApproved: true`。快照、计划、授权和记录均在 Git 仓外用户拥有的 0700 目录中保存，文件权限 0600。公司专有资料的目标 Workspace 须符合公司授权。
 
@@ -58,6 +63,10 @@ CLI 使用原生增量操作。Skill 正文更新使用平台 revision 条件；
 5. 回滚时按确认的动作反向执行，核验当前内容和 revision 后恢复已有资源的原配置。不触碰历史任务及用户验收状态。
 
 新增角色采用手工绑定。首次导入 Skill、创建新 Squad 后，用实际 ID 再回读和生成绑定、成员及指令差异。对已经明确的资源可在一个授权批次中运行多项已批准动作。配置健康与平台导入、实际运行分别记录。
+
+当前已检查的 Multica CLI 0.13.0 要求创建 Agent 时提供 Runtime ID，创建材料由 `materials` 生成。由用户选择 Runtime、模型、账户与 Daemon，重新回读后可批量装配已授权的 Skill，无需逐项进入 Agent 页面。支持文件或共享 Skill 存在差异时保留既有 revision，先核查影响、消费者和可用的原生条件更新，再单独裁决。独立的 `himate-development-standards` 和 `figma-ui-restore` 在实际 Runtime 中按职责发现和加载。
+
+rc.3 按已确认的同作用域版本证据选择唯一完成事件渠道，平台明确缺失原生能力时才考虑经授权的公司兼容方式。高保真默认走官方 Remote MCP/OAuth，Chrome DevTools MCP 用于实际页面核查。公司 PAT 路径须有独立场景授权，OAuth 失败沿原认证路径恢复。角色创建后以完整指令摘要和精确身份匹配，确认 Runtime 在线，回读 Skill 与成员关系后再进入可派发状态。
 
 ## 公司五套 Starter
 

@@ -22,6 +22,7 @@ description: 为已授权的 Multica Native 父 Issue 分诊、匹配专业角�
 ## 本地 CLI 可用时
 
 - Leader 可用 `python3 -B -m scripts.enterprise native-plan <facts.json>` 计算阶段建议。内部事实含 `ownership: native`、`issueRef`、整数 `revision`、`intent`、`risk`、`scope`、已核验的 `references`。三角色试点设置 `roleProfile: pilot`。
+- 公司角色已完成装配时，可用 `python3 -B -m scripts.enterprise.initializer dispatch --snapshot <快照> --plan <装配计划> --facts <事实>` 核对同一 Project 的父任务、Squad、当前实际成员和 Skill。资源池计划显式提供 `--squad <UUID>`。角色满足条件时，将回读的 `expectedActorId` 传给阶段对账。按需知识维护仅在已批准独立知识仓范围内使用 `intent: knowledge` 和 `scope: ["docs"]`。
 - 可用 `native-reconcile <snapshot.json>` 核对阶段快照。先读完整父子任务、Run、现有规则和回证。使用 `nativeScope`（workspace/project/parent）与 `stageOwnership`（同作用域、currentRun、writerRuns、exclusiveWriterEvidence、实际回读的 advancedActionKeys）。提供 `completionCapability` 时记录当下版本、已核验版本、作用域、来源及既有匹配规则数量。最终复核与交付另核对 `candidateSha`、`documentDigest`、`qaEvidenceDigest`。只有从真实下游状态或已发布产物能核对出的阶段才计为已推进；Run 启动、发送意向和角色声称均不计。旧快照可回读，未经当前唯一写入者判断不得据其直接写入。
 - 上述命令输出阶段与动作建议。无 CLI 时按同一流程在 Multica 原生工具中执行。普通用户直接提交需求与资料。
 
@@ -29,6 +30,7 @@ description: 为已授权的 Multica Native 父 Issue 分诊、匹配专业角�
 
 - 从原始 Issue、父 Issue 和获准附件自动提取 File Key、Node ID、链接及页面、Frame、视口、交互与验收。内部计划可传 `designSources`。设计意图和节点上下文成立才进入 Figma 路径。完整设计直接复用。
 - 选择前端专业角色，依赖阶段自动加载独立 Skill，回读实际 Runtime 的官方 MCP、OAuth、工具和目标节点。缺项按统一初始化器补齐，认证和权限恢复后回到原任务。UI 实施只采用已确认的设计基准。
+- 页面核查使用现有 Chrome DevTools MCP。公司 Figma PAT 路径仅用于明确授权且适用的独立兼容任务。一次设计读取使用单一渠道，OAuth 失败时走原认证恢复，PAT 不用于绕过认证。
 - 将实际设计摘要、候选及开发自测交给 QA。要求独立真实截图与功能回归，核对视觉缺陷和后继阶段。任何视觉阻塞留在原任务，确认回证前不推进交付。
 - 高保真实施完成后才派专项走查。核对已结束的前端 Run、实际 Skill 与官方目标节点读取、同版候选、运行页、浏览器自测及批准的基准。为【专项 UI 走查】回读相同父任务、候选 SHA、设计节点及阶段的现有子任务，复用匹配待办并精确分配 QA。完成唤醒与兼容续跑是互斥入口。
 - QA 按专项 Skill 回传实际 CSS、截图、差异和覆盖统计。无视觉修复授权时汇总原父任务并等待；已授权的局部差异可自动派到前端。对于公共组件、主题、全局样式、设计冲突、业务或授权范围变化，单独取得覆盖相关问题的确认。最多两轮，按新的候选和原基准独立复验。

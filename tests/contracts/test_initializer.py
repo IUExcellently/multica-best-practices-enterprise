@@ -74,6 +74,14 @@ class Initializer(unittest.TestCase):
         self.assertEqual(self.agent["instructions"], "old")
         self.assertEqual(self.agent["model"], "selected-by-operator")
 
+    def test_rc1_confirmed_action_remains_rollbackable(self):
+        legacy = {**self.plan, "version": "2.1.0-rc.1"}
+        legacy["planDigest"] = digest({key: value for key, value in legacy.items() if key != "planDigest"})
+        self.run_plan(legacy)
+        inverse = rollback_plan(legacy, self.store)
+        self.run_plan(inverse)
+        self.assertEqual(self.agent["instructions"], "old")
+
     def test_unknown_outcome_reconciles_without_repeat(self):
         def lost(*command, **kwargs):
             self.change_instructions(*command, **kwargs)

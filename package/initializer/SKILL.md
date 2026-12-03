@@ -14,6 +14,10 @@ description: 使用本地获准的公司 Starter，为 Multica 首次装配、�
 5. 再次 `discover`，执行 `health --snapshot <新快照> --plan <计划>`。按需补齐手工创建、导入后的挂载和小队成员。配置健康与真实运行分开记录。
 6. 使用 `rollback-plan` 或 `uninstall-plan` 从原计划与装配记录生成反向计划。只恢复已确认的改动，受其他项目使用或仍有任务的资源保留。反向计划同样按精确 ID、摘要和用户授权执行。
 
+使用 `catalog --company-repo <公司仓> --company-revision <完整 SHA> --output <私有文件>` 核对五套 Starter、全量角色、Skill 依赖及支持文件。`preview --resource-pool` 预演全量资源池，用 `--role` 选择独立专业角色，包括 KnowledgeAdmin。创建由用户选择 Runtime、模型、账户及 Daemon。回读真实 Agent ID 后，使用同一计划入口批量预演后续 Skill 挂载。
+
+预演根据确认的 `conflictDecisions` 合成 Native 规则。完成唤醒先核对实际版本与能力。原生能力已验证时仅走原生，明确不支持时才考虑已验证且另获授权的预登记机制。高保真设计使用官方 Remote MCP/OAuth，Chrome DevTools MCP 核查实际页面。公司 PAT 仅在适用且独立授权的场景使用，OAuth 失败时走原认证恢复。已有 Agent/Squad 指令存在差异时，获准后再生成精确变更。`dispatch` 使用最新快照核对 Project、Squad、Agent、指令、Skill 和 Runtime 在线状态，随后按原生防重规则执行。
+
 RC 增量维护先确认有关任务和 Run 已结束、业务验收门禁已解除、相关资源的改动已获准，再按同一个入口预演。收集目标角色指令、Skill 内容和绑定、Squad 成员、Runtime 等升级前回读。用同 ID 核对升级后回执。现有公司 Starter 及 Bootstrap 继续提供首装资产和依赖入口。
 
 选用公司常规研发、专业研发、缺陷修复、重构或调查 Starter。初始化只装配研发资源。新 Project 关联本地代码目录或 Git 后可复用已有 Squad，逐个核验项目上下文和执行权限。

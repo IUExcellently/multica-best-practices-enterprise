@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from scripts.enterprise.company_assembly import discover_candidates, preview, write_instructions
-from scripts.enterprise.assembly_lifecycle import build_plan, health_report, plan_summary
+from scripts.enterprise.assembly_lifecycle import build_plan, dispatch_report, health_report, plan_summary
 from scripts.enterprise.contract import EnterpriseError, project_config, ROOT
 from scripts.enterprise.native import reconcile_step, workflow_plan
 from scripts.enterprise.platform import inspect_platform
@@ -234,6 +234,52 @@ class CompanyAssembly(unittest.TestCase):
         self.assertEqual(plan["roles"][0]["action"], "discover")
         remote.project.assert_called_once_with()
         remote.call.assert_not_called()
+
+    def test_resource_pool_supports_unassigned_skills_and_custom_roles_without_a_squad(self):
+        from scripts.enterprise.company_assembly import MANIFEST
+
+        manifest = json.loads(MANIFEST.read_text())
+        manifest["companyBaseline"]["starters"] = {"software-development": "squad-bootstrap.example.json"}
+        manifest["companyBaseline"]["onDemandRoles"] = {"specialist": {"role": "Specialist", "skills": ["sample-base"]}}
+        self.source("templates/zh_CN/agents/specialist.md", "# Specialist\n\n```text\nfixture role\n```\n")
+        self.source("templates/zh_CN/skills/shared/unassigned/SKILL.md", "---\nname: unassigned\n---\n")
+        self.source("templates/zh_CN/skills/shared/sample-base/.sample/example.json", "{}")
+        self.source("templates/zh_CN/skills/shared/sample-base/.env.example", "SETTING=example")
+        self.git("add", ".")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "pool")
+        original = json.loads
+        with patch("scripts.enterprise.company_assembly.json_file", side_effect=lambda path: manifest if path == MANIFEST
+                   else original(Path(path).read_text())):
+            pool = preview(self.repo, None)
+            custom = preview(self.repo, None, selected=["specialist"])
+        self.assertIsNone(pool["squad"])
+        self.assertIn("unassigned", {row["skill"] for row in pool["skills"]})
+        self.assertEqual([row["role"] for row in custom["roles"]], ["specialist"])
+        self.assertEqual(custom["skills"][0]["supportingFiles"], [".env.example", ".sample/example.json"])
+
+    def test_native_dispatch_uses_verified_member_identity_and_stops_on_conflict(self):
+        agent, squad, parent = (f"00000000-0000-4000-8000-00000000000{i}" for i in range(1, 4))
+        plan = {"scope": {"project": "project"}, "starter": None, "squadId": None,
+                "choices": [{"kind": "agent", "key": "knowledge-admin", "id": agent, "companyRole": "KnowledgeAdmin",
+                             "desiredDigest": hashlib.sha256(b"verified").hexdigest(), "requiredSkills": [],
+                             "enterpriseSkills": []}], "contractConflicts": []}
+        snapshot = {"scope": plan["scope"], "projectResources": ["repo"], "allIssueRunsRead": True,
+                    "agents": {agent: {"id": agent, "instructions": "verified", "runtime_bound": True, "runtime_id": "runtime"}},
+                    "runtimes": {"runtime": {"status": "online"}},
+                    "squads": {squad: {"leader_id": "leader", "members": [
+                        {"member_id": agent, "member_type": "agent", "role": "KnowledgeAdmin"}]}},
+                    "issues": {parent: {"id": parent, "project_id": "project", "assignee_id": squad, "status": "todo"}}}
+        workflow = workflow_plan(facts(issueRef=parent, intent="knowledge", scope=["docs"]))
+        selected = dispatch_report(snapshot, plan, workflow, squad)["stages"][1]
+        self.assertEqual((selected["stage"], selected["expectedActorId"]), ("knowledge-maintenance", agent))
+        snapshot["runtimes"]["runtime"]["status"] = "offline"
+        self.assertEqual(dispatch_report(snapshot, plan, workflow, squad)["stages"][1]["state"], "blocked")
+        snapshot["runtimes"]["runtime"]["status"] = "online"
+        plan["contractConflicts"] = [{"key": "completion-wakeup", "status": "pending"}]
+        self.assertEqual(dispatch_report(snapshot, plan, workflow, squad)["stages"][1]["state"], "blocked")
+        snapshot["issues"][parent]["project_id"] = "foreign"
+        with self.assertRaises(EnterpriseError):
+            dispatch_report(snapshot, plan, workflow, squad)
 
 
 class Capabilities(unittest.TestCase):

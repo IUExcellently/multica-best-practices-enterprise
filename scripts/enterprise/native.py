@@ -16,7 +16,7 @@ UUID = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 SHA = re.compile(r"(?:[a-f0-9]{40}|[a-f0-9]{64})")
 DIGEST = re.compile(r"[a-f0-9]{64}")
 PLATFORM_VERSION = re.compile(r"\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?")
-STARTERS = {"development", "bug-fix", "refactor", "investigate"}
+STARTERS = {"development", "bug-fix", "refactor", "investigate", "knowledge"}
 SURFACES = {"frontend", "backend", "interface", "interaction", "docs", "deployment"}
 REFERENCES = {"prd", "technicalDesign", "interactionDesign", "interfaceContract"}
 AUTH_ERROR = re.compile(r"authentication required|not authenticated|sign[- ]?in required|token (?:has )?expired", re.I)
@@ -72,6 +72,15 @@ def workflow_plan(facts):
     require(isinstance(references, dict) and references.keys() <= REFERENCES
             and all(isinstance(ref, str) and ref.strip() for ref in references.values()),
             "invalid_input", "只登记已读且当前适用的资料引用")
+    if intent == "knowledge":
+        require(set(scope) == {"docs"} and facts.get("roleProfile", "company") == "company",
+                "invalid_input", "知识维护需限定在获准的独立知识仓范围")
+        stages = [("knowledge-scope", "leader", [], "knowledge-scope-approval"),
+                  ("knowledge-maintenance", "knowledge-admin", ["knowledge-scope"], "knowledge-quality"),
+                  ("knowledge-handover", "leader", ["knowledge-maintenance"], "knowledge-evidence")]
+        return {"issueRef": issue, "revision": revision, "starter": None, "mode": "on-demand", "references": references,
+                "stages": [{"stage": stage, "role": role, "requires": needs, "gate": gate, "candidateEvidence": False}
+                           for stage, role, needs, gate in stages]}
     scope = set(scope)
     visual_only = facts.get("visualOnly") is True
     visual = (design_task(facts.get("designSources", []), frontend=True)

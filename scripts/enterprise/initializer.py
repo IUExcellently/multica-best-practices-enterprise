@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -24,18 +25,30 @@ def parser():
     preview.add_argument("--snapshot", required=True)
     preview.add_argument("--company-repo", required=True)
     preview.add_argument("--company-revision")
-    preview.add_argument("--starter", default="software-development")
+    scope = preview.add_mutually_exclusive_group()
+    scope.add_argument("--starter", default="software-development")
+    scope.add_argument("--resource-pool", action="store_true")
     preview.add_argument("--language", choices=("zh_CN", "en_US"), default="zh_CN")
     preview.add_argument("--role", action="append", default=[])
     preview.add_argument("--mapping")
     preview.add_argument("--operation", choices=("install", "upgrade", "repair"), default="upgrade")
     preview.add_argument("--plan", required=True)
+    catalog = cmds.add_parser("catalog", help="盘点公司 Agent、Skill、支持文件和 Starter")
+    catalog.add_argument("--company-repo", required=True)
+    catalog.add_argument("--company-revision")
+    catalog.add_argument("--language", choices=("zh_CN", "en_US"), default="zh_CN")
+    catalog.add_argument("--output", required=True)
     materials = cmds.add_parser("materials", help="导出待用户创建的私有角色 Prompt")
     materials.add_argument("--plan", required=True)
     materials.add_argument("--directory", required=True)
     health = cmds.add_parser("health", help="核对配置回读和初始化状态")
     health.add_argument("--snapshot", required=True)
     health.add_argument("--plan", required=True)
+    dispatch = cmds.add_parser("dispatch", help="从最新回读匹配 Native 阶段的专业角色")
+    dispatch.add_argument("--snapshot", required=True)
+    dispatch.add_argument("--plan", required=True)
+    dispatch.add_argument("--facts", required=True)
+    dispatch.add_argument("--squad")
     figma = cmds.add_parser("figma", help="预演实际前端 Run 的可选 Figma 专业能力")
     figma.add_argument("--snapshot", required=True)
     figma.add_argument("--agent", required=True)
@@ -76,10 +89,17 @@ def write_materials(plan, directory):
         with os.fdopen(os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600),
                        "w", encoding="utf-8") as file:
             file.write(f"# {spec['displayName']}\n\n来源：{spec['source']}\n\n")
-            file.write("用户手动选择 Runtime、模型和账户。\n\n")
+            if spec.get("description"):
+                file.write(f"{spec['description']}\n\n")
+            if "starters" in spec:
+                file.write("所属 Starter：" + ("、".join(spec["starters"]) or "按需资源池") + "\n\n")
+            file.write("在获准 Workspace 创建 Agent，粘贴完整 Instructions。用户手动选择 Runtime、模型、账户及 "
+                       "Daemon，并按职责和项目授权核对工具。保存实际 Agent ID 后重新回读、预演并装配 Skill。\n\n")
             file.write("所需 Skill：" + "、".join(spec["skills"] + spec["addons"]) + "\n\n")
             if optional := spec.get("optionalSkills"):
                 file.write("专项可选 Skill：" + "、".join(optional) + "\n\n")
+            if keys := spec.get("environmentKeys"):
+                file.write("原指令引用的环境变量或标识：" + "、".join(keys) + "\n\n")
             file.write("## 完整 Instructions\n\n")
             file.write(spec["instructions"] + "\n")
         output[role] = str(target)
@@ -87,6 +107,14 @@ def write_materials(plan, directory):
 
 
 def execute(args):
+    if args.command == "catalog":
+        from .company_assembly import preview
+
+        result = preview(args.company_repo, None, args.language, revision=args.company_revision)
+        output = write_private(args.output, result)
+        return {"catalog": str(output), "companyRevision": result["companyRevision"],
+                "roles": len(result["roles"]), "skills": sum(row["origin"] == "company-local" for row in result["skills"]),
+                "starters": len(result["starterCatalog"])}
     if args.command == "discover":
         remote = select_workspace(args.cli, args.profile, args.workspace)
         snapshot = read_workspace(remote, args.project)
@@ -109,7 +137,7 @@ def execute(args):
         return plan
     if args.command != "preview":
         from .assembly_apply import execute_plan, rollback_plan, validate_plan
-        from .assembly_lifecycle import health_report
+        from .assembly_lifecycle import dispatch_report, health_report
 
         plan = read_private(args.plan)
         validate_plan(plan)
@@ -117,6 +145,10 @@ def execute(args):
             return write_materials(plan, args.directory)
         if args.command == "health":
             return health_report(read_private(args.snapshot), plan)
+        if args.command == "dispatch":
+            from .native import workflow_plan
+
+            return dispatch_report(read_private(args.snapshot), plan, workflow_plan(read_private(args.facts)), args.squad)
         if args.command == "apply":
             scope = plan["scope"]
             remote = select_workspace(args.cli, scope["profile"], scope["workspace"])
@@ -133,7 +165,8 @@ def execute(args):
 
     snapshot = read_private(args.snapshot)
     mapping = read_private(args.mapping) if args.mapping else {}
-    plan = build_plan(snapshot, args.company_repo, args.starter, args.language, args.role,
+    starter = None if args.resource_pool else args.starter
+    plan = build_plan(snapshot, args.company_repo, starter, args.language, args.role,
                       args.company_revision, mapping, args.operation)
     output = write_private(args.plan, plan)
     return {"plan": str(output), **plan_summary(plan)}
@@ -147,7 +180,7 @@ def main():
         return 0
     except EnterpriseError as error:
         message = {"code": error.code, "message": str(error)}
-    except (OSError, ValueError, TypeError, KeyError, IndexError):
+    except (OSError, ValueError, TypeError, KeyError, IndexError, subprocess.TimeoutExpired):
         message = {"code": "invalid_input_or_io", "message": "无法读取平台快照、公司资产或私有装配文件"}
     print(json.dumps({"ok": False, **message}, ensure_ascii=False), file=sys.stderr)
     return 2

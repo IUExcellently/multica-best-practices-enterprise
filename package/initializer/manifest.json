@@ -1,6 +1,6 @@
 {
   "packageId": "multica-enterprise-initialize",
-  "version": "2.1.0-rc.1",
+  "version": "2.1.0-rc.3",
   "schemaVersion": 1,
   "entrypoint": "scripts.enterprise.initializer",
   "skill": "SKILL.md",

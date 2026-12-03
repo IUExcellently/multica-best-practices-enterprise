@@ -19,10 +19,19 @@
       "standard": "software-development",
       "full-lifecycle": "software-development-professional"
     },
+    "onDemandRoles": {
+      "knowledge-admin": {
+        "role": "KnowledgeAdmin",
+        "skills": ["multica-worker-contract", "multica-knowledge-curation", "multica-knowledge-graph"],
+        "optionalSkills": ["multica-platform-graphify"]
+      }
+    },
     "enhancements": {
       "leader": ["multica-enterprise", "enterprise-native-dispatch", "enterprise-delivery-evidence"],
       "tester": ["enterprise-delivery-evidence"],
-      "reviewer": ["enterprise-delivery-evidence"]
+      "reviewer": ["enterprise-delivery-evidence"],
+      "frontend-reviewer": ["enterprise-delivery-evidence"],
+      "test-reviewer": ["enterprise-delivery-evidence"]
     },
     "optionalEnhancements": {
       "tester": ["figma-ui-inspection"]

@@ -107,3 +107,22 @@ Leader MUST 回读已有任务与 Run 并对账。Native 优先复用内置父�
 
 - **WHEN** 跨端功能只有 Mock 结果或旧 SHA 的验证
 - **THEN** 保持验收待验证，记录缺失真实联调和回归证据。
+
+### Requirement: 全量公司资产与受控装配
+
+初始化器 MUST 使用已授权且可核验的公司 Git 快照，保留原始 Agent Instructions、Starter 小队与 Issue 模板、专业 Skill 依赖和适用支持文件。公开候选只分发框架和可公开资产。私有材料、计划和回读 MUST 留在受控目录。
+
+#### Scenario: 选择公司 Starter 或全量资源池
+
+- **WHEN** 用户选择公司 Starter、完整资源池或指定专业角色
+- **THEN** 生成选定角色与传递依赖的装配清单。按需角色可独立筹备，已有身份及绑定由平台回读验证。
+
+#### Scenario: 公司合同与原生增强产生冲突
+
+- **WHEN** 原始协作规则与 Native 完成唤醒策略或 Figma 访问方式有冲突
+- **THEN** 出具原始出处、实际影响和可选解决路径。冲突步骤在相应裁决及授权前保持阻塞。
+
+#### Scenario: 专业角色参与原生阶段
+
+- **WHEN** Leader 已确认 Native 父任务及依赖，需要分配某个专业角色
+- **THEN** 使用已确认的同项目 Squad 成员、角色指令、Runtime 和 Skill 装配回读核对精确 Agent ID。无法证明时暂停该阶段。
