@@ -57,6 +57,10 @@ def parser():
     figma.add_argument("--skill-source")
     figma.add_argument("--approval")
     figma.add_argument("--runtime-directory", type=Path, default=Path.cwd())
+    feishu = cmds.add_parser("feishu", help="只读核对可选飞书装配与通知助手")
+    feishu.add_argument("--snapshot", required=True)
+    feishu.add_argument("--agent")
+    feishu.add_argument("--plan")
     apply = cmds.add_parser("apply", help="逐项应用明确批准的计划")
     apply.add_argument("--plan", required=True)
     apply.add_argument("--approval", required=True)
@@ -107,6 +111,13 @@ def write_materials(plan, directory):
 
 
 def execute(args):
+    if args.command == "feishu":
+        from .feishu.provision import setup_report
+
+        result = setup_report(read_private(args.snapshot), args.agent)
+        if args.plan:
+            result["planPath"] = str(write_private(args.plan, result["plan"]))
+        return result
     if args.command == "catalog":
         from .company_assembly import preview
 

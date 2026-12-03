@@ -4,6 +4,8 @@
 
 在 Multica 提交普通需求和 Figma URL 或 File Key + Node ID，分配给 Leader。前端完成后，Leader 核对真实设计读取、候选 SHA 和浏览器自测，再自动派发独立 UI 走查。QA 核查实际 CSS，默认报告后等待修复确认，明确授权的局部问题可自动返工。 [Figma 流程与 Runtime 兼容性](docs/figma-workflow.md) · [专项走查报告模板](package/skills/figma-ui-inspection/SKILL.md#走查报告模板)
 
+开发分支提供默认关闭的独立飞书通知与人工确认扩展。可先用统一初始化器只读检查 Notification Assistant 和 Skill 装配。受控 Python 程序使用通知助手 Runtime 的环境变量，真实飞书接入须通过人工阶段授权。 [飞书扩展](docs/feishu-integration.md)
+
 公司版是 Native 研发架构及装配基线。通过本地公司仓复用原有 Agent、Skill、Starter 和安装入口，按需增加 Enterprise 的原生派发、有限恢复和同版本成品交付。公共仓包含角色适配材料、获准的社区 Skill 与自主实现。公司指令和内部工具配置由公司授权环境提供。 [融合矩阵](docs/fusion-decision-matrix.md)
 
 ## 研发运行模式

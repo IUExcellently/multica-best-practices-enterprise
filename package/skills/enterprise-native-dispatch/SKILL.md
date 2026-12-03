@@ -5,6 +5,8 @@ description: 为已授权的 Multica Native 父 Issue 分诊、匹配专业角�
 
 # Native 专业角色派发
 
+独立飞书扩展已获准启用时，进入正式等待人工决定、最终验收或阻塞时使用 `enterprise-feishu-notify`。等候原始 Issue 上来自已核准服务作者的 `enterprise-human-confirmation` 决定，核对当前版本和范围，继续按本 Skill 的唯一推进和防重要求处理。
+
 1. 回读真实 Workspace、Project、父 Issue、归属、运行状态、已有交付和停止信号。Native 专用入口从可信 Project/Squad 判定。共用入口继续核验历史 Native 标记。有效 Managed binding、受管归属或不明边界均暂停原生派发。
 2. 按来源与版本登记资料。只有实际读取且满足验收的 PRD、设计和契约可直接复用。按影响面、依赖、风险、验证成本选择公司 Starter。缺陷、常规、专业、重构和调查沿用各自职责。调查仅取证，重构登记行为与回滚基线。Fast Track、Standard、Full Lifecycle 用于兼容选档。已就绪节点在父 Issue 标记引用或成立依据。
 3. 从获准 Squad 读取每个角色的平台 ID、权限、在线状态、当前负载及挂载清单。装配核验要求回读职责、指令版本、Skill、Runtime、模型配置、归属和权限。运行中缺必要角色、能力或授权时报告缺口。低风险 Fast Track 保留原三角色；缺少独立审查者时始终停在验收前。

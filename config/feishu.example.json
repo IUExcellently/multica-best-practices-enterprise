@@ -1,0 +1,26 @@
+{
+  "workspace": "<workspace-uuid>",
+  "project": "<project-uuid>",
+  "assistant": "<notification-assistant-uuid>",
+  "leader": "<enterprise-leader-uuid>",
+  "requesters": [],
+  "inbox": "<dedicated-inbox-issue-uuid>",
+  "testIssue": "<non-business-test-issue-uuid>",
+  "member": "<approved-member-uuid>",
+  "user": "<approved-user-uuid>",
+  "bridgeUser": "<service-profile-user-uuid>",
+  "bridgeAuthor": "<verified-service-comment-author-uuid>",
+  "tenant": "<verified-tenant-key>",
+  "issueBase": "https://example.invalid/issue",
+  "profile": "<approved-multica-profile>",
+  "cli": "/absolute/path/to/multica",
+  "serviceHome": "/absolute/path/to/multica-profile-home",
+  "managedState": "/absolute/path/to/authoritative/managed-state.json",
+  "nativeOnly": false,
+  "allowed": {
+    "clarification": ["approve", "reject"],
+    "plan": ["option1", "option2", "reject"],
+    "visual-repair": ["fix_p2", "reject"],
+    "acceptance": ["accept", "revise"]
+  }
+}

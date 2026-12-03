@@ -19,6 +19,8 @@ description: 选择公司 Starter，接收 Multica 研发需求并核验 Native 
 
 本地入口用于安装预演、诊断和合成验收。真实安装、运行及清理需要专用试点的批次授权和技术隔离证据。
 
+项目明确启用独立飞书扩展时，七位研发角色均在原 Issue 按 `enterprise-feishu-notify` 提交通知请求。需要人工决定时保留等待状态，依据 `enterprise-human-confirmation` 和当前流程门禁处理原始回证。受管工作包继续使用现有人工授权。
+
 真实 Fast Track 包含需求理解、功能及技术设计、开发、独立审查及功能回归。代码验收完成后，Leader 撰写实际成品文档，Reviewer 按同一候选 SHA 和文档摘要复核，最后由协调器向父 Issue 回写。按当前 Issue 的 stage 分支处理；保持已确认的 Runtime 与模型绑定。
 
 原始入口评论第一行为「需求已接收，正在初始化 Enterprise 工作包。」（不带引号），第二行为 ENTERPRISE_INTAKE: {"outcome":"awaiting_initialization"}。由协调器验证真实 Run、父 Issue、Agent 身份及授权。遇到无可信工作包的受管任务，保留原失败关闭和 ENTERPRISE_RESULT 回证。

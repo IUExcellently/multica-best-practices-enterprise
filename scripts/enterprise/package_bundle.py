@@ -8,16 +8,18 @@ import zipfile
 from pathlib import Path
 
 from .contract import ROOT, require
+from .feishu.supporting import NAME as FEISHU_SKILL, SOURCES as FEISHU_SOURCES, runtime_files
 
 INDEX = "BUILD-INTEGRITY.json"
 DOCS = {"README.md", "CHANGELOG.md", "docs/v1-mvp.md", "docs/v1.5-pilot.md", "docs/native-workflow.md",
         "docs/install-lifecycle.md", "docs/fusion-decision-matrix.md", "docs/figma-workflow.md",
-        "docs/runtime-compatibility.md"}
+        "docs/runtime-compatibility.md", "docs/feishu-integration.md", "docs/feishu-security.md"}
 SETUP_DOCS = {"README.md", "agent-binding.example.json", "runtime-binding-guide.md",
-              "squad-setup-guide.md", "standard-pilot-setup.md", "professional-skills.md"}
+              "squad-setup-guide.md", "standard-pilot-setup.md", "professional-skills.md", "notification-assistant.md"}
 LICENSED_SKILLS = ("multica-review-backend", "multica-technical-design", "multica-frontend-impl",
                    "multica-backend-impl", "multica-test-t1-design")
-PROFESSIONAL_SKILLS = ("enterprise-native-dispatch", "enterprise-delivery-evidence", "figma-ui-inspection", *LICENSED_SKILLS)
+PROFESSIONAL_SKILLS = ("enterprise-native-dispatch", "enterprise-delivery-evidence", "figma-ui-inspection",
+                       "enterprise-feishu-notify", "enterprise-human-confirmation", *LICENSED_SKILLS)
 SOURCE_EXTENSIONS = {".py", ".json", ".md", ".sh", ".html", ".js", ".mjs", ".css"}
 INITIALIZER_MODULES = (
     "__init__", "assembly_apply", "assembly_inventory", "assembly_lifecycle", "company_assembly", "contract",
@@ -50,7 +52,9 @@ def source_files():
     setup_names.update(assembly["baseline"].values())
     setup_names.update(role["instructions"] for role in assembly["roles"].values())
     files.update("docs/agent-setup/" + name for name in setup_names)
-    files.update({"config/project.example.json", "config/live.example.json", "config/live-approval.example.json"})
+    files.update({"config/project.example.json", "config/live.example.json", "config/live-approval.example.json",
+                  "config/feishu.example.json", "config/feishu.example.env"})
+    files.update(FEISHU_SOURCES.values())
     for name in ("scripts", "schemas", "package", "templates", "tests"):
         for file in (ROOT / name).rglob("*"):
             if not (file.is_file() and not file.is_symlink() and file.suffix in SOURCE_EXTENSIONS):
@@ -80,6 +84,10 @@ def initializer_members():
                 "docs/agent-setup/professional-squad.md", "package/skills/enterprise-native-dispatch/SKILL.md",
                 "package/skills/enterprise-delivery-evidence/SKILL.md", "package/skills/figma-ui-inspection/SKILL.md"}
     includes.update({"docs/native-workflow.md", "docs/runtime-compatibility.md"})
+    includes.update({"docs/feishu-integration.md", "docs/feishu-security.md", "docs/agent-setup/notification-assistant.md",
+                     "scripts/enterprise/feishu/__init__.py", "scripts/enterprise/feishu/provision.py",
+                     "scripts/enterprise/feishu/supporting.py", *FEISHU_SOURCES.values()})
+    includes.update(f"package/skills/{name}/SKILL.md" for name in ("enterprise-feishu-notify", "enterprise-human-confirmation"))
     includes.update(f"scripts/enterprise/{name}.py" for name in INITIALIZER_MODULES)
     members = {name: all_sources[name] for name in includes}
     members["SKILL.md"] = all_sources["package/initializer/SKILL.md"]
@@ -100,6 +108,8 @@ def build(output, skill=False, professional_skill=None, initializer=False):
         if professional_skill in LICENSED_SKILLS:
             # 开源 Skill 独立分发时仍须携带原始版权与许可。
             members["LICENSE"] = (source.parent / "LICENSE").read_bytes()
+        if professional_skill == FEISHU_SKILL:
+            members.update({name: body.encode("utf-8") for name, body in runtime_files(professional_skill).items()})
     elif skill:
         members = {"SKILL.md": (ROOT / "package/enterprise/SKILL.md").read_bytes()}
     else:
